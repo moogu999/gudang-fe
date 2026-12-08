@@ -9,6 +9,9 @@ const CUSTOMER_BRANCH_ERRORS: Record<string, string> = {
   CUSTOMER_CODE_DUPLICATE: 'customers.messages.codeDuplicate',
   CUSTOMER_BRANCH_MISMATCH: 'common.errors.customerBranchMismatch',
   CUSTOMER_COORDINATES_INVALID: 'customers.messages.coordinatesInvalid',
+  CUSTOMER_CREDIT_LIMIT_FORBIDDEN: 'customers.messages.creditLimitForbidden',
+  CUSTOMER_CREDIT_LIMIT_NEGATIVE: 'customers.validation.creditLimitNegative',
+  CUSTOMER_CREDIT_LIMIT_INVALID: 'customers.messages.creditLimitInvalid',
 }
 
 /** The codes this module knows, for tests. */

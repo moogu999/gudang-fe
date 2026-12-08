@@ -48,13 +48,18 @@ export class ApprovalsService {
     return ApiService.get<PendingForMeResponse>(API_ENDPOINTS.APPROVAL_REQUESTS_PENDING_ME)
   }
 
+  /**
+   * The approval request for one document, or null when there is none. The server answers
+   * 204 both when there is no request and when the caller may not view it.
+   */
   static async getByReference(
     moduleKey: string,
     referenceId: number,
-  ): Promise<ApprovalRequestDetail> {
-    return ApiService.get<ApprovalRequestDetail>(
+  ): Promise<ApprovalRequestDetail | null> {
+    const data = await ApiService.get<ApprovalRequestDetail | ''>(
       API_ENDPOINTS.APPROVAL_REQUEST_BY_REFERENCE(moduleKey, referenceId),
     )
+    return data || null
   }
 
   static async approve(id: number, data?: ActApprovalRequestDto): Promise<ApprovalRequest> {

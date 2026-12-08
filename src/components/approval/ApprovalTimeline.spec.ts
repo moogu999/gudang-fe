@@ -54,14 +54,14 @@ function mountTimeline() {
 describe('ApprovalTimeline empty state', () => {
   beforeEach(() => mockUseApproval.mockReset())
 
-  it('says there is no approval request only when the backend answers 404', () => {
-    stubApproval(null, new ApiError('approval request not found', 404))
+  it('says there is no approval request when the load succeeds empty', () => {
+    stubApproval(null)
     expect(mountTimeline().text()).toContain('approvals.timeline.none')
   })
 
   // SIT: a document's creator was told their rejected document had "no approval request".
-  // Only a 404 may say that; any other error, a 403 included, is a load failure.
-  it.each([403, 500])('reports a load failure on %i, not that there is no request', (status) => {
+  // Only a successful empty answer may say that; any error is a load failure.
+  it.each([403, 404, 500])('reports a load failure on %i, not that there is no request', (status) => {
     stubApproval(null, new ApiError('boom', status))
     const text = mountTimeline().text()
     expect(text).toContain('approvals.timeline.loadFailed')

@@ -1,6 +1,21 @@
 import ToastLife from '@/constants/toastLife'
 import type { ToastMessageOptions } from 'primevue'
 
+type ToastTitleKey = 'common.toast.error' | 'common.toast.validationError'
+
+// English until the i18n setup registers its translator; this module stays free of vue-i18n
+// so specs that mock it can still import the toast helpers.
+const fallbackTitles: Record<ToastTitleKey, string> = {
+  'common.toast.error': 'Error',
+  'common.toast.validationError': 'Validation Error',
+}
+let translateTitle: (key: ToastTitleKey) => string = (key) => fallbackTitles[key]
+
+/** Lets the i18n setup translate the toast titles. */
+function setToastTranslator(fn: (key: ToastTitleKey) => string): void {
+  translateTitle = fn
+}
+
 /**
  * Creates a standard error toast notification
  * @param e The error object or message
@@ -18,7 +33,7 @@ function commonErrorToast(
 
   return {
     severity: 'error',
-    summary: 'Error',
+    summary: translateTitle('common.toast.error'),
     detail: errorMessage,
     life: life,
     group: group,
@@ -49,11 +64,11 @@ function commonSuccessToast(message: string, group: string): ToastMessageOptions
 function commonWarnToast(message: string, group: string): ToastMessageOptions {
   return {
     severity: 'warn',
-    summary: 'Validation Error',
+    summary: translateTitle('common.toast.validationError'),
     detail: message,
     life: ToastLife.TWO_SECONDS,
     group: group,
   }
 }
 
-export { commonErrorToast, commonSuccessToast, commonWarnToast }
+export { commonErrorToast, commonSuccessToast, commonWarnToast, setToastTranslator }

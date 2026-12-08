@@ -100,6 +100,10 @@
               <i v-else class="pi pi-times text-red-500" />
             </span>
 
+            <span v-if="col.field === 'creditLimit'" class="block text-right tabular-nums">{{
+              data.creditLimit == null ? '—' : formatAmount(data.creditLimit)
+            }}</span>
+
             <span v-if="col.field === 'createdAt'">{{
               dayjs(data[col.field]).format(DateFormat.DATE_TIME)
             }}</span>
@@ -269,6 +273,14 @@ const columns = computed<Column[]>(() => [
     hideOnMobile: true,
   },
   {
+    field: 'creditLimit',
+    header: t('customers.columns.creditLimit'),
+    exportable: true,
+    sortable: supportsColumnControls.value,
+    filterable: false,
+    hideOnMobile: true,
+  },
+  {
     field: 'taxable',
     header: t('customers.fields.taxable'),
     exportable: true,
@@ -337,6 +349,13 @@ const columns = computed<Column[]>(() => [
     filterable: false,
   },
 ])
+
+function formatAmount(value: string): string {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(parseFloat(value))
+}
 
 // Delete confirmation
 const { confirmDelete, deleteAcceptanceHandler } = useConfirmDelete({

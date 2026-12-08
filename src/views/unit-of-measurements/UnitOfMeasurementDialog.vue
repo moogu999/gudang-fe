@@ -47,7 +47,7 @@
       <div class="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
         <div class="w-full md:w-32"></div>
         <div class="flex items-center gap-2">
-          <Checkbox id="isCustom" name="isCustom" :binary="true" :disabled="true" />
+          <Checkbox input-id="isCustom" name="isCustom" :binary="true" :disabled="true" />
           <label for="isCustom" class="text-sm font-semibold sm:text-base">{{
             t('unitOfMeasurements.fields.isCustom')
           }}</label>

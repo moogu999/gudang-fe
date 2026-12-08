@@ -27,6 +27,10 @@ export default {
       unsavedTitle: 'Unsaved Changes',
       unsavedMessage: 'You have unsaved changes. Are you sure you want to leave?',
     },
+    toast: {
+      error: 'Error',
+      validationError: 'Validation Error',
+    },
     errors: {
       customerBranchMismatch: 'The customer belongs to another branch',
     },
@@ -1475,6 +1479,7 @@ export default {
     saveDraft: 'Save Draft',
     submitCustomer: 'Submit',
     sections: {
+      credit: 'Credit',
       identity: 'Identity',
       location: 'Main Location',
       shipTo: 'Ship-To & Delivery',
@@ -1587,6 +1592,7 @@ export default {
       days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     },
     validation: {
+      creditLimitNegative: 'Credit limit cannot be negative.',
       branchRequired: 'Branch is required',
       codeRequired: 'Code is required.',
       nameRequired: 'Name is required.',
@@ -1604,6 +1610,8 @@ export default {
       checkSections: 'Check these tabs: {sections}.',
     },
     messages: {
+      creditLimitForbidden: "You don't have permission to change the credit limit",
+      creditLimitInvalid: 'The credit limit is not a valid amount',
       branchNotAllowed: 'You are not assigned to this branch',
       branchChange: "A customer's branch can't be changed",
       partnerBranchMismatch:
@@ -1615,6 +1623,25 @@ export default {
       customerNotFound: 'Customer not found.',
       draftSaved: 'Customer draft saved.',
       customerSaved: 'Customer saved successfully.',
+    },
+    credit: {
+      title: 'Credit',
+      limit: 'Credit limit',
+      limitHelp: 'Leave empty for no limit. 0 means cash sales only.',
+      noPermission: "You don't have permission to change the credit limit.",
+      exposureTitle: 'Current exposure',
+      openAr: 'Open receivables',
+      pendingOrders: 'Pending orders',
+      undelivered: 'Undelivered invoices',
+      unappliedCash: 'Unapplied cash',
+      exposure: 'Exposure',
+      remaining: 'Remaining limit',
+      exposureHelp:
+        'Exposure = open receivables + approved or pending non-cash orders + invoices not yet delivered − unapplied cash. Giros not yet cleared still count as owed.',
+      unlimited: 'No limit',
+    },
+    columns: {
+      creditLimit: 'Credit Limit',
     },
   },
   products: {
@@ -2277,6 +2304,17 @@ export default {
       created: 'Sales order created successfully',
       updated: 'Sales order updated successfully',
       notFound: 'Sales order not found',
+    },
+    credit: {
+      title: 'Credit limit',
+      limit: 'Credit limit',
+      exposure: 'Current exposure',
+      remainingAfter: 'Remaining after this order',
+      willRoute: 'Over the credit limit. This order will be sent for credit-limit approval.',
+      willBlock: "Over the credit limit. This order can't be approved, only saved as draft.",
+      overLimit: 'Over the credit limit.',
+      approvalTag: 'Credit limit approval',
+      exceededError: 'Over the credit limit. {detail}',
     },
   },
   purchaseOrders: {
@@ -3266,12 +3304,21 @@ export default {
     editConfig: 'Edit Config',
     viewConfig: 'View Config',
     fields: {
+      creditLimitAction: 'Credit Limit Action',
+      creditLimitFlow: 'Credit Limit Approval Flow',
       branch: 'Branch',
       deliveryDateOffset: 'Delivery Offset',
       expiredDateOffset: 'Expiry Offset',
       approvalFlow: 'Approval Flow',
     },
     labels: {
+      creditLimitActionApproval: 'Approval',
+      creditLimitActionBlock: 'Block',
+      noCreditLimitFlow: 'No credit approval',
+      creditLimitFlowHint:
+        'Over-limit orders go to this flow instead of the normal one. If empty, over-limit orders are only warned.',
+      creditLimitBlockHint:
+        "Over-limit orders can't be approved; they can still be saved as draft.",
       days: 'days',
       selectBranch: 'Select Branch',
       noApprovalRequired: 'No approval required',

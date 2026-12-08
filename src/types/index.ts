@@ -375,6 +375,8 @@ export type {
   ArClearingSourceResponse,
   ArClearingAllocationResponse,
   ArClearingResponse,
+  CreditLimitAction,
+  CreditExposure,
 } from './arClearing.type'
 
 // Giro Receipt / Register / Clearing types

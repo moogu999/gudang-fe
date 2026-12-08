@@ -28,6 +28,10 @@ export default {
       unsavedMessage:
         'Anda memiliki perubahan yang belum disimpan. Yakin ingin meninggalkan halaman?',
     },
+    toast: {
+      error: 'Kesalahan',
+      validationError: 'Validasi Gagal',
+    },
     errors: {
       customerBranchMismatch: 'Customer berasal dari cabang lain',
     },
@@ -1478,6 +1482,7 @@ export default {
     saveDraft: 'Simpan Draft',
     submitCustomer: 'Submit',
     sections: {
+      credit: 'Kredit',
       identity: 'Identitas',
       location: 'Lokasi Utama',
       shipTo: 'Ship-To & Delivery',
@@ -1590,6 +1595,7 @@ export default {
       days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
     },
     validation: {
+      creditLimitNegative: 'Limit kredit tidak boleh negatif.',
       branchRequired: 'Cabang wajib diisi',
       codeRequired: 'Kode wajib diisi.',
       nameRequired: 'Nama wajib diisi.',
@@ -1607,6 +1613,8 @@ export default {
       checkSections: 'Periksa tab berikut: {sections}.',
     },
     messages: {
+      creditLimitForbidden: 'Anda tidak memiliki izin untuk mengubah limit kredit',
+      creditLimitInvalid: 'Limit kredit bukan nominal yang valid',
       branchNotAllowed: 'Anda tidak terdaftar di cabang ini',
       branchChange: 'Cabang customer tidak dapat diubah',
       partnerBranchMismatch:
@@ -1618,6 +1626,25 @@ export default {
       customerNotFound: 'Pelanggan tidak ditemukan.',
       draftSaved: 'Draft pelanggan berhasil disimpan.',
       customerSaved: 'Pelanggan berhasil disimpan.',
+    },
+    credit: {
+      title: 'Kredit',
+      limit: 'Limit kredit',
+      limitHelp: 'Kosongkan jika tanpa limit. 0 berarti hanya penjualan tunai.',
+      noPermission: 'Anda tidak memiliki izin untuk mengubah limit kredit.',
+      exposureTitle: 'Eksposur saat ini',
+      openAr: 'Piutang terbuka',
+      pendingOrders: 'Order tertunda',
+      undelivered: 'Faktur belum terkirim',
+      unappliedCash: 'Kas belum dialokasikan',
+      exposure: 'Eksposur',
+      remaining: 'Sisa limit',
+      exposureHelp:
+        'Eksposur = piutang terbuka + order non-tunai yang disetujui atau menunggu persetujuan + faktur belum terkirim − kas belum dialokasikan. Giro yang belum cair tetap dihitung sebagai utang.',
+      unlimited: 'Tanpa limit',
+    },
+    columns: {
+      creditLimit: 'Limit Kredit',
     },
   },
   products: {
@@ -2283,6 +2310,18 @@ export default {
       created: 'Pesanan penjualan berhasil dibuat',
       updated: 'Pesanan penjualan berhasil diperbarui',
       notFound: 'Pesanan penjualan tidak ditemukan',
+    },
+    credit: {
+      title: 'Limit kredit',
+      limit: 'Limit kredit',
+      exposure: 'Eksposur saat ini',
+      remainingAfter: 'Sisa limit setelah order ini',
+      willRoute: 'Melebihi limit kredit. Order ini akan dikirim untuk persetujuan limit kredit.',
+      willBlock:
+        'Melebihi limit kredit. Order ini tidak dapat disetujui, hanya bisa disimpan sebagai draft.',
+      overLimit: 'Melebihi limit kredit.',
+      approvalTag: 'Persetujuan limit kredit',
+      exceededError: 'Melebihi limit kredit. {detail}',
     },
   },
   purchaseOrders: {
@@ -3267,12 +3306,21 @@ export default {
     editConfig: 'Edit Konfigurasi',
     viewConfig: 'Lihat Konfigurasi',
     fields: {
+      creditLimitAction: 'Tindakan Limit Kredit',
+      creditLimitFlow: 'Alur Persetujuan Limit Kredit',
       branch: 'Cabang',
       deliveryDateOffset: 'Offset Pengiriman',
       expiredDateOffset: 'Offset Kedaluwarsa',
       approvalFlow: 'Alur Persetujuan',
     },
     labels: {
+      creditLimitActionApproval: 'Persetujuan',
+      creditLimitActionBlock: 'Blokir',
+      noCreditLimitFlow: 'Tanpa persetujuan kredit',
+      creditLimitFlowHint:
+        'Order yang melebihi limit masuk ke alur ini, bukan alur biasa. Jika kosong, order yang melebihi limit hanya diberi peringatan.',
+      creditLimitBlockHint:
+        'Order yang melebihi limit tidak dapat disetujui; masih bisa disimpan sebagai draft.',
       days: 'hari',
       selectBranch: 'Pilih Cabang',
       noApprovalRequired: 'Tidak perlu persetujuan',

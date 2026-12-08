@@ -33,6 +33,21 @@
               {{ data.expiredDateOffset }} {{ t('salesOrderConfigs.labels.days') }}
             </template>
           </Column>
+          <Column
+            field="creditLimitAction"
+            :header="t('salesOrderConfigs.fields.creditLimitAction')"
+          >
+            <template #body="{ data }">
+              <Tag
+                :value="
+                  data.creditLimitAction === 'block'
+                    ? t('salesOrderConfigs.labels.creditLimitActionBlock')
+                    : t('salesOrderConfigs.labels.creditLimitActionApproval')
+                "
+                :severity="data.creditLimitAction === 'block' ? 'danger' : 'secondary'"
+              />
+            </template>
+          </Column>
           <Column :header="t('common.labels.actions')">
             <template #body="{ data }">
               <TableActionButtons
@@ -74,6 +89,7 @@ import Toolbar from 'primevue/toolbar'
 import Dialog from 'primevue/dialog'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+import Tag from 'primevue/tag'
 import ResponsiveCard from '@/components/card/ResponsiveCard.vue'
 import ResponsiveButton from '@/components/button/ResponsiveButton.vue'
 import TableActionButtons from '@/components/table/TableActionButtons.vue'

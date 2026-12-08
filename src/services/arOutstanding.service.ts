@@ -1,6 +1,6 @@
 import ApiService from './api'
 import type { Base } from '@/types/api.type'
-import type { ArOpenItem, ArUnappliedCashItem } from '@/types/arClearing.type'
+import type { ArOpenItem, ArUnappliedCashItem, CreditExposure } from '@/types/arClearing.type'
 import { API_ENDPOINTS } from '@/constants/api'
 
 interface CustomerParams {
@@ -55,6 +55,21 @@ export class ArOutstandingService {
     params: Omit<CustomerParams, 'page' | 'limit'>,
   ): Promise<ArUnappliedCashItem[]> {
     return drain((page) => this.unappliedCash({ ...params, page, limit: ALL_PAGE_SIZE }))
+  }
+
+  /**
+   * The customer's credit exposure against its limit, plus its branch's over-limit action. The
+   * server never caches it, so no `_v` key is sent.
+   *
+   * @param excludeSalesOrderId - The order being edited, left out of pending orders.
+   */
+  static async creditExposure(
+    customerId: number,
+    excludeSalesOrderId?: number,
+  ): Promise<CreditExposure> {
+    const qs = new URLSearchParams({ customerId: String(customerId) })
+    if (excludeSalesOrderId) qs.set('excludeSalesOrderId', String(excludeSalesOrderId))
+    return ApiService.get<CreditExposure>(`${API_ENDPOINTS.AR_CREDIT_EXPOSURE}?${qs.toString()}`)
   }
 }
 

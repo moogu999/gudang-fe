@@ -20,6 +20,13 @@
         :severity="statusSeverity(currentStatus)"
         :value="t(`salesOrders.status.${currentStatus}`)"
       />
+      <Tag
+        v-if="creditLimitApproval"
+        severity="warn"
+        :value="t('salesOrders.credit.approvalTag')"
+        class="ml-2"
+        data-testid="so-credit-approval-tag"
+      />
     </div>
 
     <!-- Approval timeline + actions (VIEW / EDIT modes only — SO submission to approval is automatic) -->
@@ -260,6 +267,12 @@
               variant="simple"
               >{{ $form.customerId.error.message }}</Message
             >
+            <SalesOrderCreditPanel
+              v-if="mode !== DialogMode.VIEW && !isReturn && !$form.isCash?.value"
+              :exposure="creditExposure"
+              :total="calculatedTotals.total"
+              class="mt-2"
+            />
           </div>
         </div>
 
@@ -337,7 +350,7 @@
 
         <!-- Is Cash -->
         <div class="flex items-center gap-2">
-          <Checkbox id="isCash" name="isCash" :binary="true" :disabled="mode === DialogMode.VIEW" />
+          <Checkbox input-id="isCash" name="isCash" :binary="true" :disabled="mode === DialogMode.VIEW" />
           <label for="isCash" class="text-sm font-semibold">{{
             t('salesOrders.fields.isCash')
           }}</label>
@@ -504,6 +517,7 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import ApprovalTimeline from '@/components/approval/ApprovalTimeline.vue'
 import ApprovalActionBar from '@/components/approval/ApprovalActionBar.vue'
 import SalesOrderDetailsTable from './SalesOrderDetailsTable.vue'
+import SalesOrderCreditPanel from './components/SalesOrderCreditPanel.vue'
 import ManualDiscountEditor from '@/components/discount/ManualDiscountEditor.vue'
 import DialogMode from '@/constants/dialogMode'
 import FilterOperator from '@/constants/filterOperator'
@@ -519,11 +533,15 @@ import {
   SalesCreditNotesService,
   TaxConfigurationService,
   SalesOrderConfigService,
+  ArOutstandingService,
   GenericQueryBuilder,
   commonSuccessToast,
   commonErrorToast,
 } from '@/services'
 import { translateCustomerBranchError } from '@/utils/customerBranchErrors'
+import { ApiError } from '@/types/api.type'
+import type { CreditExposure } from '@/types/arClearing.type'
+import ToastLife from '@/constants/toastLife'
 import type { SalesOrderConfig, SalesOrderStatus, SalesOrderType, InvoiceListItem } from '@/types'
 import type {
   SalesOrderDetailRow,
@@ -556,7 +574,6 @@ const {
   seriesId: numberSeriesId,
   loading: numberSeriesLoading,
   hasDefaultSeries,
-  generateCode,
 } = useNumberSeries('sales_orders')
 
 const toastGroup = 'salesOrderForm'
@@ -717,6 +734,38 @@ async function onSourceInvoiceSelect(invoice: InvoiceListItem) {
 
 // Tracked for live resolve trigger (ADD mode only)
 const currentCustomerId = ref<number | undefined>()
+
+// ─── Credit limit ─────────────────────────────────────────────────────────────
+
+// Server-computed: true when the save routed this order to the credit-limit approval flow.
+const creditLimitApproval = ref(false)
+const creditExposure = ref<CreditExposure | null>(null)
+
+// Feeds the advisory credit panel. A failure just hides the panel; the server still enforces
+// the limit on save.
+async function loadCreditExposure(customerId: number | undefined) {
+  if (!customerId) {
+    creditExposure.value = null
+    return
+  }
+  try {
+    const exposure = await ArOutstandingService.creditExposure(
+      customerId,
+      props.mode === DialogMode.EDIT ? props.salesOrderId : undefined,
+    )
+    // Drop a response that arrives after the customer changed again.
+    if (currentCustomerId.value === customerId) creditExposure.value = exposure
+  } catch {
+    if (currentCustomerId.value === customerId) creditExposure.value = null
+  }
+}
+
+function translateSaveError(e: unknown): unknown {
+  if (e instanceof ApiError && e.code === 'CREDIT_LIMIT_EXCEEDED') {
+    return new Error(t('salesOrders.credit.exceededError', { detail: e.message }))
+  }
+  return translateCustomerBranchError(e, t)
+}
 const formRef = ref()
 
 // The customer must belong to the salesman's branch, so the picker follows it.
@@ -1084,6 +1133,7 @@ const scheduleResolve = useDebounceFn(resolveOrder, 400)
 watch(currentCustomerId, async (id) => {
   if (props.mode !== DialogMode.ADD && props.mode !== DialogMode.EDIT) return
   scheduleResolve()
+  void loadCreditExposure(id)
   if (!id) {
     customerTaxable.value = false
     return
@@ -1265,7 +1315,11 @@ async function doSubmit() {
     if (props.mode === DialogMode.EDIT && saved.status === 'draft') await loadSalesOrder()
     emit('submitted', saved)
   } catch (e) {
-    toast.add(commonErrorToast(translateCustomerBranchError(e, t), toastGroup))
+    toast.add(commonErrorToast(translateSaveError(e), toastGroup, ToastLife.FIVE_SECONDS))
+    // The exposure may have moved since it was loaded; refresh the panel to match the server.
+    if (e instanceof ApiError && e.code === 'CREDIT_LIMIT_EXCEEDED') {
+      void loadCreditExposure(currentCustomerId.value)
+    }
   } finally {
     isSaving.value = false
   }
@@ -1275,12 +1329,12 @@ async function onFormSubmit(event: FormSubmitEvent) {
   if (!event.valid) return
   if (!validateDetails()) return
 
-  let no: string
-  if (props.mode === DialogMode.ADD && noMode.value === 'auto' && numberSeriesId.value !== null) {
-    no = await generateCode()
-  } else {
-    no = event.states.no.value
-  }
+  // In auto mode the server takes the number inside the save, so a cancelled confirm or a
+  // rejected save doesn't use one up.
+  const no: string | undefined =
+    props.mode === DialogMode.ADD && noMode.value === 'auto' && numberSeriesId.value !== null
+      ? undefined
+      : event.states.no.value
 
   const request: CreateSalesOrderRequest = {
     no,
@@ -1391,6 +1445,7 @@ async function loadSalesOrder() {
     viewSourceInvoiceId.value = header.sourceInvoiceId ?? null
     viewSourceInvoiceNo.value = header.sourceInvoice?.no ?? null
     currentStatus.value = header.status
+    creditLimitApproval.value = header.creditLimitApproval ?? false
     if (currentTypeCode.value === SALES_ORDER_TYPE_CODE_RETURN && header.status === 'applied') {
       await loadCreditNote(props.salesOrderId)
     }

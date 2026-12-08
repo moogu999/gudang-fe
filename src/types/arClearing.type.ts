@@ -155,3 +155,23 @@ export interface ArClearingResponse {
   sources: ArClearingSourceResponse[]
   allocations: ArClearingAllocationResponse[]
 }
+
+export type CreditLimitAction = 'approval' | 'block'
+
+/** A customer's credit exposure, from `GET /v1/ar-outstanding/credit-exposure`. All amounts are 2-decimal strings. */
+export interface CreditExposure {
+  customerId: number
+  /** null when the customer has no limit. */
+  creditLimit: string | null
+  openAr: string
+  pendingOrders: string
+  undelivered: string
+  unappliedCash: string
+  /** openAr + pendingOrders + undelivered − unappliedCash. */
+  exposure: string
+  /** creditLimit − exposure; null when the customer has no limit. */
+  remaining: string | null
+  /** What the customer's branch does with an over-limit order. */
+  action: CreditLimitAction
+  creditApprovalFlowConfigured: boolean
+}

@@ -9,6 +9,7 @@
         <Tab value="tax">{{ t('customers.sections.tax') }}</Tab>
         <Tab value="banking">{{ t('customers.sections.banking') }}</Tab>
         <Tab value="operational">{{ t('customers.sections.operational') }}</Tab>
+        <Tab value="credit">{{ t('customers.sections.credit') }}</Tab>
       </TabList>
       <TabPanels>
         <!-- ─── Section: Identity ───────────────────────────── -->
@@ -637,6 +638,111 @@
             </template>
           </ResponsiveCard>
         </TabPanel>
+
+        <!-- ─── Section: Credit ───────────────────────────── -->
+        <TabPanel value="credit">
+          <ResponsiveCard>
+            <template #header>
+              <h2
+                class="px-4 pt-4 text-xs font-semibold tracking-widest text-stone-500 uppercase sm:px-6"
+              >
+                {{ t('customers.credit.title') }}
+              </h2>
+            </template>
+            <template #content>
+              <div class="flex flex-col gap-5 px-4 pb-4 sm:px-6 sm:pb-6">
+                <!-- Credit limit -->
+                <div class="flex flex-col gap-2 md:flex-row md:items-start md:gap-4">
+                  <label
+                    for="creditLimit"
+                    class="w-full text-sm font-semibold sm:text-base md:w-40"
+                  >
+                    {{ t('customers.credit.limit') }}
+                  </label>
+                  <div class="flex w-full flex-col gap-1">
+                    <InputNumber
+                      v-model="formData.creditLimit"
+                      input-id="creditLimit"
+                      :locale="locale"
+                      :min="0"
+                      :min-fraction-digits="0"
+                      :max-fraction-digits="2"
+                      :use-grouping="true"
+                      :disabled="disabled || !canWriteCreditLimit"
+                      :placeholder="t('customers.credit.unlimited')"
+                      class="w-full"
+                      data-testid="credit-limit-input"
+                    />
+                    <small class="text-surface-500">{{ t('customers.credit.limitHelp') }}</small>
+                    <small
+                      v-if="!disabled && !canWriteCreditLimit"
+                      class="text-surface-500"
+                      data-testid="credit-limit-no-permission"
+                      >{{ t('customers.credit.noPermission') }}</small
+                    >
+                    <small v-if="errors.creditLimit" class="text-red-500">{{
+                      errors.creditLimit
+                    }}</small>
+                  </div>
+                </div>
+
+                <!-- Exposure summary (existing customers only) -->
+                <div
+                  v-if="customer?.id && exposure"
+                  class="flex flex-col gap-3 border-t border-stone-200 pt-4"
+                  data-testid="credit-exposure"
+                >
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold">{{ t('customers.credit.exposureTitle') }}</h3>
+                    <Button
+                      type="button"
+                      icon="pi pi-refresh"
+                      size="small"
+                      text
+                      rounded
+                      :loading="exposureLoading"
+                      :aria-label="t('table.refresh')"
+                      @click="loadExposure"
+                    />
+                  </div>
+                  <dl class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm sm:max-w-md">
+                    <dt class="text-stone-600">{{ t('customers.credit.openAr') }}</dt>
+                    <dd class="text-right tabular-nums">{{ formatAmount(exposure.openAr) }}</dd>
+                    <dt class="text-stone-600">{{ t('customers.credit.pendingOrders') }}</dt>
+                    <dd class="text-right tabular-nums">
+                      {{ formatAmount(exposure.pendingOrders) }}
+                    </dd>
+                    <dt class="text-stone-600">{{ t('customers.credit.undelivered') }}</dt>
+                    <dd class="text-right tabular-nums">
+                      {{ formatAmount(exposure.undelivered) }}
+                    </dd>
+                    <dt class="text-stone-600">{{ t('customers.credit.unappliedCash') }}</dt>
+                    <dd class="text-right tabular-nums">
+                      − {{ formatAmount(exposure.unappliedCash) }}
+                    </dd>
+                    <dt class="border-t border-stone-200 pt-1 font-semibold">
+                      {{ t('customers.credit.exposure') }}
+                    </dt>
+                    <dd
+                      class="border-t border-stone-200 pt-1 text-right font-semibold tabular-nums"
+                    >
+                      {{ formatAmount(exposure.exposure) }}
+                    </dd>
+                    <dt class="font-semibold">{{ t('customers.credit.remaining') }}</dt>
+                    <dd
+                      class="text-right font-semibold tabular-nums"
+                      :class="{ 'text-red-600': isRemainingNegative }"
+                      data-testid="credit-remaining"
+                    >
+                      {{ exposure.remaining == null ? '—' : formatAmount(exposure.remaining) }}
+                    </dd>
+                  </dl>
+                  <small class="text-surface-500">{{ t('customers.credit.exposureHelp') }}</small>
+                </div>
+              </div>
+            </template>
+          </ResponsiveCard>
+        </TabPanel>
       </TabPanels>
     </Tabs>
 
@@ -687,6 +793,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import Checkbox from 'primevue/checkbox'
+import InputNumber from 'primevue/inputnumber'
 import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import AddressPicker, { type AddressValue } from '@/components/address/AddressPicker.vue'
 import Tabs from 'primevue/tabs'
@@ -705,8 +812,11 @@ import {
   CustomerOutletTypesService,
   CustomerChannelsService,
   CustomerCategoriesService,
+  ArOutstandingService,
 } from '@/services'
-import { useNumberSeries } from '@/composables'
+import { useNumberSeries, usePermissions } from '@/composables'
+import { PERMISSIONS } from '@/constants/permissions'
+import type { CreditExposure } from '@/types/arClearing.type'
 import { useAuthStore } from '@/stores/auth'
 import { FilterOperator } from '@/constants'
 import { branchLabel } from '@/utils/branchHelper'
@@ -722,9 +832,11 @@ import type {
   CreateCustomerV1Dto,
 } from '@/types/customer.type'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const authStore = useAuthStore()
+const { hasPermission } = usePermissions()
+const canWriteCreditLimit = computed(() => hasPermission(PERMISSIONS.CUSTOMER_CREDIT_LIMIT_WRITE))
 
 // ─── Props & Emits ────────────────────────────────────────────────────────────
 
@@ -780,6 +892,17 @@ function defaultOperatingHours(): CustomerOperatingHour[] {
   }))
 }
 
+function hasOperatingHourData(h: CustomerOperatingHour): boolean {
+  return (
+    h.id != null ||
+    h.isClosed ||
+    !!h.openStart ||
+    !!h.openEnd ||
+    !!h.receivingStart ||
+    !!h.receivingEnd
+  )
+}
+
 const formData = reactive({
   branchId: (authStore.primaryBranchId ?? authStore.branchIds[0] ?? null) as number | null,
   code: '',
@@ -821,6 +944,8 @@ const formData = reactive({
   siupNib: '',
   // Banking
   paysWithGiro: false,
+  // Credit: null means no limit, 0 means cash sales only.
+  creditLimit: null as number | null,
   // Child arrays
   addresses: [] as CustomerAddress[],
   bankAccounts: [] as CustomerBankAccount[],
@@ -884,6 +1009,7 @@ watch(
     formData.npwpAddress = c.npwpAddress ?? ''
     formData.siupNib = c.siupNib ?? ''
     formData.paysWithGiro = c.paysWithGiro ?? false
+    formData.creditLimit = c.creditLimit != null ? parseFloat(c.creditLimit) : null
     formData.addresses = c.addresses ? [...c.addresses] : []
     formData.bankAccounts = c.bankAccounts ? [...c.bankAccounts] : []
     formData.operatingHours =
@@ -1026,11 +1152,18 @@ function applyPickedLocation(coordinates: { latitude: string | null; longitude: 
   isLocationPickerShown.value = false
 }
 
+function validateCreditLimit(): void {
+  if (formData.creditLimit != null && formData.creditLimit < 0) {
+    errors.creditLimit = t('customers.validation.creditLimitNegative')
+  }
+}
+
 function validateDraft(): boolean {
   clearErrors()
   validateBranch()
   validateCode()
   validateCoordinates()
+  validateCreditLimit()
   if (!formData.name.trim()) errors.name = t('customers.validation.nameRequired')
   return Object.keys(errors).length === 0
 }
@@ -1040,6 +1173,7 @@ function validateFull(): boolean {
   validateBranch()
   validateCode()
   validateCoordinates()
+  validateCreditLimit()
   if (!formData.name.trim()) errors.name = t('customers.validation.nameRequired')
   if (!formData.outletTypeId) errors.outletTypeId = t('customers.validation.outletTypeRequired')
   if (!formData.channelId) errors.channelId = t('customers.validation.channelRequired')
@@ -1101,6 +1235,9 @@ async function buildDto(isDraft: boolean): Promise<CreateCustomerV1Dto> {
     npwpAddress: formData.taxable ? formData.npwpAddress || undefined : undefined,
     siupNib: formData.siupNib || undefined,
     paysWithGiro: formData.paysWithGiro,
+    // Always sent: the server compares it with the stored value, and only a change needs
+    // CUSTOMER_CREDIT_LIMIT_WRITE.
+    creditLimit: formData.creditLimit == null ? null : formData.creditLimit.toFixed(2),
     isDraft,
     addresses: formData.addresses.map((a) => ({
       id: a.id,
@@ -1130,7 +1267,10 @@ async function buildDto(isDraft: boolean): Promise<CreateCustomerV1Dto> {
       accountHolder: b.accountHolder,
       isDefault: b.isDefault,
     })),
-    operatingHours: formData.operatingHours.map((h) => ({
+    // The server only upserts days, so a blank placeholder day would be stored as a real
+    // row. Send a day when it carries data, or when it already exists so a cleared day
+    // still reaches the server.
+    operatingHours: formData.operatingHours.filter(hasOperatingHourData).map((h) => ({
       dayOfWeek: h.dayOfWeek,
       isClosed: h.isClosed,
       openStart: h.openStart,
@@ -1157,6 +1297,7 @@ const errorSection: Record<string, string> = {
   npwp: 'tax',
   npwpName: 'tax',
   npwpAddress: 'tax',
+  creditLimit: 'credit',
 }
 
 const sectionLabelKey: Record<string, string> = {
@@ -1164,6 +1305,7 @@ const sectionLabelKey: Record<string, string> = {
   'ship-to': 'customers.sections.shipTo',
   tax: 'customers.sections.tax',
   location: 'customers.sections.location',
+  credit: 'customers.sections.credit',
 }
 
 // Errors can sit on tabs the user isn't looking at, so jump to the first one and
@@ -1203,6 +1345,45 @@ async function onSubmit() {
   const dto = await buildDto(false)
   emit('submit', dto)
 }
+
+// ─── Credit exposure ──────────────────────────────────────────────────────────
+
+const exposure = ref<CreditExposure | null>(null)
+const exposureLoading = ref(false)
+let exposureRequested = false
+
+const isRemainingNegative = computed(
+  () => exposure.value?.remaining != null && parseFloat(exposure.value.remaining) < 0,
+)
+
+function formatAmount(value: string): string {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(parseFloat(value))
+}
+
+// The summary is informational: on any failure (e.g. a missing read permission) it stays
+// hidden and the limit input keeps working.
+async function loadExposure() {
+  const id = props.customer?.id
+  if (!id) return
+  exposureLoading.value = true
+  try {
+    exposure.value = await ArOutstandingService.creditExposure(id)
+  } catch {
+    exposure.value = null
+  } finally {
+    exposureLoading.value = false
+  }
+}
+
+// Loaded the first time the Credit tab opens, not with the form.
+watch(activeTab, (tab) => {
+  if (tab !== 'credit' || exposureRequested || !props.customer?.id) return
+  exposureRequested = true
+  void loadExposure()
+})
 
 // Expose for parent access
 defineExpose({ codeMode, numberSeriesId })

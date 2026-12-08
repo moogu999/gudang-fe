@@ -197,6 +197,8 @@ export type Customer = {
   siupNib?: string
   // Banking
   paysWithGiro?: boolean
+  /** Decimal string. null means no limit; "0.00" means cash sales only. */
+  creditLimit?: string | null
   isDraft?: boolean
   createdAt?: string
   createdBy?: number
@@ -337,6 +339,11 @@ export type CreateCustomerV1Dto = {
   npwpAddress?: string
   siupNib?: string
   paysWithGiro?: boolean
+  /**
+   * Decimal string, or null for no limit. Always sent: changing it needs
+   * CUSTOMER_CREDIT_LIMIT_WRITE, and echoing the stored value counts as unchanged.
+   */
+  creditLimit?: string | null
   isDraft: boolean
   addresses?: CustomerAddressDto[]
   bankAccounts?: CustomerBankDto[]

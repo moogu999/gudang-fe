@@ -59,7 +59,6 @@ import Tag from 'primevue/tag'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useApproval } from '@/composables/useApproval'
 import type { ApprovalStatus, ApprovalTierStatus, ApprovalRequestTier } from '@/types/approval.type'
-import { ApiError } from '@/types/api.type'
 import DateFormat from '@/constants/dateFormat'
 
 const props = withDefaults(
@@ -76,15 +75,12 @@ const { t } = useI18n()
 
 const { request, isLoading, error, refresh } = useApproval(props.moduleKey, props.referenceId)
 
-// Only a 404 means "no approval request" (the backend also answers 404 when the caller may
-// not view the request, so the response does not reveal which documents have one). Any other
-// failure must not read as "none": that told a document's creator their rejected document
-// had never been submitted.
-const emptyMessageKey = computed(() => {
-  if (!error.value) return 'approvals.timeline.none'
-  if (error.value instanceof ApiError && error.value.status === 404) return 'approvals.timeline.none'
-  return 'approvals.timeline.loadFailed'
-})
+// "No approval request" comes back as a successful empty answer (the backend gives the same
+// answer when the caller may not view the request). Any failed load must not read as "none":
+// that told a document's creator their rejected document had never been submitted.
+const emptyMessageKey = computed(() =>
+  error.value ? 'approvals.timeline.loadFailed' : 'approvals.timeline.none',
+)
 
 function statusSeverity(status: ApprovalStatus | ApprovalTierStatus) {
   if (status === 'approved') return 'success'

@@ -375,6 +375,7 @@ export const API_ENDPOINTS = {
   GEN_GIRO_CLEARINGS: '/gen/v1/giro-clearings',
   AR_OUTSTANDING: '/v1/ar-outstanding',
   AR_UNAPPLIED_CASH: '/v1/ar-unapplied-cash',
+  AR_CREDIT_EXPOSURE: '/v1/ar-outstanding/credit-exposure',
   AR_CLEARINGS: '/v1/ar-clearings',
   AR_CLEARING_BY_ID: (id: number) => `/v1/ar-clearings/${id}`,
   AR_CLEARING_VOID: (id: number) => `/v1/ar-clearings/${id}/void`,

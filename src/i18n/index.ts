@@ -27,6 +27,7 @@
 import { createI18n } from 'vue-i18n'
 import enUS from './locales/en-US'
 import idID from './locales/id-ID'
+import { setToastTranslator } from '@/services/toast'
 
 /**
  * Supported locale codes
@@ -99,5 +100,7 @@ const i18n = createI18n({
   missingWarn: false,
   fallbackWarn: false,
 })
+
+setToastTranslator((key) => i18n.global.t(key))
 
 export default i18n

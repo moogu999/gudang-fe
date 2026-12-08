@@ -24,15 +24,9 @@ export function useNumberSeries(entityType: string, options?: { initialMode?: 'a
     }
   }
 
-  async function generateCode(): Promise<string> {
-    if (!seriesId.value) throw new Error('No series selected')
-    const result = await NumberSeriesService.generateNext(seriesId.value)
-    return result.code
-  }
-
   onMounted(() => {
     loadPreview()
   })
 
-  return { codeMode, previewCode, seriesId, loading, hasDefaultSeries, loadPreview, generateCode }
+  return { codeMode, previewCode, seriesId, loading, hasDefaultSeries, loadPreview }
 }

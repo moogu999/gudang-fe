@@ -385,7 +385,6 @@ const {
   seriesId: numberSeriesId,
   loading: numberSeriesLoading,
   hasDefaultSeries,
-  generateCode,
 } = useNumberSeries('purchase_orders')
 
 const toastGroup = 'purchaseOrderForm'
@@ -623,12 +622,12 @@ async function onFormSubmit(event: FormSubmitEvent) {
   if (!currentPaymentTermId.value) return
   if (!validateDetails()) return
 
-  let no: string
-  if (props.mode === DialogMode.ADD && noMode.value === 'auto' && numberSeriesId.value !== null) {
-    no = await generateCode()
-  } else {
-    no = event.states.no.value
-  }
+  // In auto mode the server takes the number inside the save, so a cancelled confirm or a
+  // rejected save doesn't use one up.
+  const no: string | undefined =
+    props.mode === DialogMode.ADD && noMode.value === 'auto' && numberSeriesId.value !== null
+      ? undefined
+      : event.states.no.value
 
   const request: CreatePurchaseOrderRequest = {
     no,

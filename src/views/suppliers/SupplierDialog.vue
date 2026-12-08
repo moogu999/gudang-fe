@@ -266,7 +266,7 @@ import { onBeforeMount, reactive, type PropType, computed, ref } from 'vue'
 import Message from 'primevue/message'
 import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
-import { SuppliersService, PaymentTermsService, NumberSeriesService } from '@/services'
+import { SuppliersService, PaymentTermsService } from '@/services'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import DialogMode from '@/constants/dialogMode'
 import type { Supplier } from '@/types'
@@ -394,13 +394,10 @@ async function onFormSubmit(event: FormSubmitEvent) {
 }
 
 async function addSupplier(event: FormSubmitEvent) {
-  let code: string
-  if (codeMode.value === 'auto' && numberSeriesId.value !== null) {
-    const generated = await NumberSeriesService.generateNext(numberSeriesId.value)
-    code = generated.code
-  } else {
-    code = event.states.code.value
-  }
+  // In auto mode the server takes the code inside the save, so a rejected save doesn't
+  // use a number up.
+  const code: string | undefined =
+    codeMode.value === 'auto' && numberSeriesId.value !== null ? undefined : event.states.code.value
 
   await SuppliersService.create({
     code,

@@ -457,10 +457,8 @@ const authStore = useAuthStore()
 const {
   codeMode: noMode,
   previewCode,
-  seriesId: numberSeriesId,
   loading: numberSeriesLoading,
   hasDefaultSeries,
-  generateCode,
 } = useNumberSeries('credit_debit_notes')
 
 const toastGroup = 'creditDebitNoteForm'
@@ -797,12 +795,12 @@ async function onFormSubmit(event: FormSubmitEvent) {
     return
   }
 
-  let no: string | null = null
-  if (props.mode === DialogMode.ADD && noMode.value === 'auto' && numberSeriesId.value !== null) {
-    no = await generateCode()
-  } else if (props.mode !== DialogMode.ADD || noMode.value === 'manual') {
-    no = (event.states.no.value as string) || null
-  }
+  // In auto mode the server takes the number inside the save, so a cancelled confirm or a
+  // rejected save doesn't use one up.
+  const no: string | null =
+    props.mode !== DialogMode.ADD || noMode.value === 'manual'
+      ? (event.states.no.value as string) || null
+      : null
 
   const request: CreateCreditDebitNoteRequest = {
     no,

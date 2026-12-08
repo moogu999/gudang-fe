@@ -878,7 +878,6 @@ const {
   seriesId: numberSeriesId,
   loading: numberSeriesLoading,
   hasDefaultSeries,
-  generateCode,
 } = useNumberSeries('customers', {
   initialMode: props.mode === 'add' ? undefined : 'manual',
 })
@@ -1192,11 +1191,13 @@ function validateFull(): boolean {
 
 // ─── Build DTO ────────────────────────────────────────────────────────────────
 
-async function buildDto(isDraft: boolean): Promise<CreateCustomerV1Dto> {
-  let code = formData.code || undefined
-  if (props.mode === 'add' && codeMode.value === 'auto' && numberSeriesId.value !== null) {
-    code = await generateCode()
-  }
+function buildDto(isDraft: boolean): CreateCustomerV1Dto {
+  // In auto mode the server takes the code inside the save, so a rejected save doesn't
+  // use a number up.
+  const code =
+    props.mode === 'add' && codeMode.value === 'auto' && numberSeriesId.value !== null
+      ? undefined
+      : formData.code || undefined
 
   return {
     // The branch is fixed once the customer exists, so only create sends it.
@@ -1332,7 +1333,7 @@ async function onSaveDraft() {
     reportValidationErrors()
     return
   }
-  const dto = await buildDto(true)
+  const dto = buildDto(true)
   emit('saveDraft', dto)
 }
 
@@ -1342,7 +1343,7 @@ async function onSubmit() {
     reportValidationErrors()
     return
   }
-  const dto = await buildDto(false)
+  const dto = buildDto(false)
   emit('submit', dto)
 }
 

@@ -33,7 +33,6 @@ vi.mock('@/composables', () => ({
     seriesId: ref(null),
     loading: ref(false),
     hasDefaultSeries: ref(false),
-    generateCode: vi.fn(),
   }),
   usePermissions: () => ({ hasPermission: (id: number) => permissions.includes(id) }),
 }))

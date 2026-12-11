@@ -19,6 +19,13 @@
           <div v-if="data.documentDate" class="text-xs text-stone-500">
             {{ dayjs(data.documentDate).format(DateFormat.DATE) }}
           </div>
+          <div v-if="data.dueDate" class="text-xs text-stone-500" data-testid="invoice-due-date">
+            {{
+              t('arClearings.invoices.dueDate', {
+                date: dayjs(data.dueDate).format(DateFormat.DATE),
+              })
+            }}
+          </div>
         </template>
       </Column>
       <Column :header="t('arClearings.invoices.age')">

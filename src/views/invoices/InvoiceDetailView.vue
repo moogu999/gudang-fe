@@ -40,6 +40,14 @@
               }}</span>
               <span>{{ dayjs(detail.createdAt).format(DateFormat.DATE_TIME) }}</span>
             </div>
+            <div v-if="detail.dueDate" class="flex flex-col gap-1">
+              <span class="text-xs font-semibold text-stone-500 uppercase">{{
+                t('invoices.fields.dueDate')
+              }}</span>
+              <span data-testid="invoice-due-date">{{
+                dayjs(detail.dueDate).format(DateFormat.DATE)
+              }}</span>
+            </div>
             <div class="flex flex-col gap-1">
               <span class="text-xs font-semibold text-stone-500 uppercase">{{
                 t('invoices.fields.doNo')

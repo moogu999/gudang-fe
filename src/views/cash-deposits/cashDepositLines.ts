@@ -8,6 +8,10 @@ export interface PickedInvoiceLine {
   /** What is still depositable on this invoice — the clamp for `amount`. */
   remainingAmount: number
   amount: number
+  /** Set on a Salesman's visit-collection line; its amount is fixed to what was collected. */
+  visitCollectionId?: number
+  /** 'YYYY-MM-DD', visit-collection lines only. */
+  visitDate?: string
 }
 
 export interface AdhocRow {
@@ -58,4 +62,13 @@ export function newAdhocRow(): AdhocRow {
 export function lineStatus(amount: number, remaining: number): 'paid' | 'partial' | null {
   if (amount <= 0) return null
   return round2(amount) >= round2(remaining) ? 'paid' : 'partial'
+}
+
+/** A manifest row's identity: the visit collection when it has one (one invoice can come from
+ * two visits), otherwise the invoice. */
+export function candidateKey(item: {
+  invoiceId: number
+  visitCollectionId?: number | null
+}): number {
+  return item.visitCollectionId ?? item.invoiceId
 }

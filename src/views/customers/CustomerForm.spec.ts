@@ -17,6 +17,7 @@ vi.mock('primevue/usetoast', () => ({ useToast: () => ({ add: vi.fn() }) }))
 const creditExposure = vi.fn()
 vi.mock('@/services', () => ({
   CurrenciesService: { list: vi.fn() },
+  PaymentTermsService: { list: vi.fn() },
   CitiesService: { list: vi.fn() },
   CustomersService: { list: vi.fn() },
   CustomerOutletTypesService: { list: vi.fn() },
@@ -145,6 +146,20 @@ describe('CustomerForm credit tab', () => {
   it('sends no limit as an explicit null', async () => {
     const dto = await saveDraft(mountForm())
     expect(dto).toHaveProperty('creditLimit', null)
+  })
+
+  it('sends no term of payment as an explicit null', async () => {
+    const dto = await saveDraft(mountForm())
+    expect(dto).toHaveProperty('paymentTermId', null)
+  })
+
+  it('echoes a stored term of payment', async () => {
+    const dto = await saveDraft(
+      mountForm({
+        customer: customer({ paymentTermId: 3, paymentTerm: { id: 3, name: 'NET 30' } }),
+      }),
+    )
+    expect(dto.paymentTermId).toBe(3)
   })
 
   it('echoes a stored limit as a 2-decimal string', async () => {

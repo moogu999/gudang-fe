@@ -25,7 +25,7 @@ export const VISIT_DISPLAY_STATUSES: VisitDisplayStatus[] = [
 /** `close_day`: skipped while closing the day, not at the outlet. */
 export type VisitSkipSource = 'visit' | 'close_day'
 
-export type VisitLevel = 'required' | 'recommended' | 'off'
+export type VisitLevel = 'required' | 'recommended' | 'optional' | 'off'
 
 export interface VisitRow {
   /** Client-side only: a plan row with no visit has no id. */
@@ -100,6 +100,8 @@ export interface Visit {
   outsideNote?: string | null
   selfieRequired: boolean
   stockCheckLevel?: VisitLevel | null
+  /** The collection rule at check-in; null for a visit checked in before collections existed. */
+  collectionLevel?: 'optional' | 'off' | null
   checkedOutAt?: string | null
   checkOutLatitude?: number | null
   checkOutLongitude?: number | null
@@ -147,6 +149,18 @@ export interface VisitDetail {
   closedByName?: string | null
   selfieUrl?: string | null
   stockCheck: VisitStockCheckGroup[]
+  /** Cash collected on open invoices during the visit. */
+  collections: VisitCollection[]
+}
+
+export interface VisitCollection {
+  id: number
+  invoiceId: number
+  invoiceNo: string
+  /** `YYYY-MM-DD`. */
+  invoiceDate: string
+  /** Decimal string. */
+  amount: string
 }
 
 export type VisitDayStatus = 'open' | 'closed' | 'closed_by_supervisor'

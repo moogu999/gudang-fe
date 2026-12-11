@@ -204,6 +204,50 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Collection -->
+      <template v-if="showCollections">
+        <h3 class="mt-6 mb-2 font-semibold">{{ t('visits.drawer.collection') }}</h3>
+        <p
+          v-if="!detail.collections.length"
+          class="text-sm text-stone-500"
+          data-testid="drawer-no-collection"
+        >
+          {{ t('visits.drawer.noCollection') }}
+        </p>
+        <table v-else class="w-full text-sm" data-testid="drawer-collections">
+          <thead>
+            <tr class="text-left text-stone-500">
+              <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.invoice') }}</th>
+              <th class="py-1 text-right font-normal">{{ t('visits.drawer.collectedAmount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="c in detail.collections"
+              :key="c.id"
+              class="border-t border-stone-100"
+              data-testid="collection-row"
+            >
+              <td class="py-1 pr-2">
+                <span class="block">{{ c.invoiceNo }}</span>
+                <span class="text-xs text-stone-500">{{
+                  dayjs(c.invoiceDate).format(DateFormat.DATE)
+                }}</span>
+              </td>
+              <td class="py-1 text-right">{{ moneyText(c.amount) }}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="border-t border-stone-200 font-semibold">
+              <td class="py-1 pr-2">{{ t('visits.drawer.collectionTotal') }}</td>
+              <td class="py-1 text-right" data-testid="collection-total">
+                {{ moneyText(collectionTotal) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </template>
     </template>
 
     <Dialog
@@ -277,7 +321,15 @@ import { PERMISSIONS } from '@/constants/permissions'
 import { useAuthStore } from '@/stores'
 import { buildFileUrl } from '@/utils/fileUrl'
 import type { VisitDetail } from '@/types/visit.type'
-import { distanceText, formatDateTime, qtyText, statusSeverity } from '../visitHelpers'
+import DateFormat from '@/constants/dateFormat'
+import {
+  distanceText,
+  formatDateTime,
+  moneyText,
+  qtyText,
+  statusSeverity,
+  sumAmounts,
+} from '../visitHelpers'
 
 const props = defineProps<{ visitId: number; toastGroup: string }>()
 const emit = defineEmits<{ close: []; changed: [] }>()
@@ -352,6 +404,15 @@ const stockCheckMissing = computed(
     record.value.stockCheckLevel === 'required' &&
     record.value.status !== 'skipped' &&
     !detail.value?.stockCheck.length,
+)
+
+/** Shown when the visit took collections, or offered it at check-in. */
+const showCollections = computed(
+  () => (detail.value?.collections?.length ?? 0) > 0 || record.value.collectionLevel === 'optional',
+)
+
+const collectionTotal = computed(() =>
+  sumAmounts((detail.value?.collections ?? []).map((c) => c.amount)),
 )
 
 async function load() {

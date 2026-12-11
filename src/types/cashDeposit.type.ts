@@ -10,7 +10,7 @@
 export type CashDepositStatus = 'draft' | 'need_approval' | 'approved'
 export type CashDepositSource = 'manual' | 'nforce'
 export type CashDepositLineType = 'invoice' | 'adhoc'
-export type ManifestMode = 'driver' | 'collector' | 'adhoc'
+export type ManifestMode = 'driver' | 'collector' | 'adhoc' | 'visit_collection'
 
 /** A row of `/gen/v1/cash-deposits` — the list page's data source (flat join shape). */
 export interface CashDepositListRow {
@@ -51,6 +51,12 @@ export interface ManifestCandidate {
   totalAmount: string
   alreadyDepositedAmount: string
   remainingAmount: string
+  /** visit_collection mode only: the collection this row deposits. */
+  visitCollectionId?: number | null
+  /** visit_collection mode only, 'YYYY-MM-DD'. */
+  visitDate?: string | null
+  /** visit_collection mode only: the line must deposit exactly this. */
+  collectedAmount?: string | null
 }
 
 export interface ManifestCandidateResponse {
@@ -62,6 +68,8 @@ export interface ManifestCandidateResponse {
 export interface CashDepositLineRequest {
   lineType: CashDepositLineType
   invoiceId?: number | null
+  /** Salesman deposits: the visit collection an invoice line deposits. */
+  visitCollectionId?: number | null
   customerId?: number | null
   categoryId?: number | null
   note?: string | null
@@ -92,6 +100,9 @@ export interface CashDepositLineResponse {
   lineType: CashDepositLineType
   invoiceId: number | null
   invoiceNo: string | null
+  visitCollectionId?: number | null
+  /** The date of the visit a visit-collection line came from. */
+  visitDate?: string | null
   customerId: number | null
   customerName: string | null
   categoryId: number | null

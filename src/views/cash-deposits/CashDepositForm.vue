@@ -214,7 +214,8 @@
 
     <Divider class="my-6" />
 
-    <!-- Manifest (driver / collector only — the picker renders nothing in ad-hoc mode).
+    <!-- Manifest (driver / collector / salesman visit collections — the picker renders
+         nothing in ad-hoc mode).
          Hidden in VIEW mode, where a read-only table of the saved lines takes its place. -->
     <div v-if="mode !== DialogMode.VIEW" class="mb-6">
       <CashDepositManifestPicker
@@ -234,6 +235,11 @@
         {{ t('cashDeposits.sections.manifest') }}
       </h3>
       <DataTable :value="savedInvoiceLines" data-key="id" class="text-sm" size="small">
+        <Column v-if="hasVisitLines" :header="t('cashDeposits.picker.visitDate')">
+          <template #body="{ data }">{{
+            data.visitDate ? dayjs(data.visitDate).format(DateFormat.DATE) : '—'
+          }}</template>
+        </Column>
         <Column :header="t('cashDeposits.picker.invoiceNo')">
           <template #body="{ data }">{{ data.invoiceNo }}</template>
         </Column>
@@ -341,6 +347,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onBeforeMount, nextTick } from 'vue'
 import dayjs from 'dayjs'
+import DateFormat from '@/constants/dateFormat'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
@@ -365,6 +372,7 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import ApprovalTimeline from '@/components/approval/ApprovalTimeline.vue'
 import ApprovalActionBar from '@/components/approval/ApprovalActionBar.vue'
 import CashDepositManifestPicker from './components/CashDepositManifestPicker.vue'
+import { isAlreadyDeposited, translateVisitCollectionError } from './cashDepositErrors'
 import CashDepositAdhocTable from './components/CashDepositAdhocTable.vue'
 import CashDepositSummary from './components/CashDepositSummary.vue'
 import { round2, type AdhocRow, type PickedInvoiceLine } from './cashDepositLines'
@@ -586,6 +594,9 @@ const actualAmount = ref<number | null>(null)
 
 const savedLines = ref<CashDepositLineResponse[]>([])
 const savedInvoiceLines = computed(() => savedLines.value.filter((l) => l.lineType === 'invoice'))
+const hasVisitLines = computed(() =>
+  savedInvoiceLines.value.some((l) => l.visitCollectionId != null),
+)
 
 const savedRecorded = ref<number | undefined>()
 const savedActual = ref<number | undefined>()
@@ -709,7 +720,14 @@ async function doSubmit() {
     if (props.mode === DialogMode.EDIT && saved.status === 'draft') await loadCashDeposit()
     emit('submitted', saved)
   } catch (e) {
-    toast.add(commonErrorToast(translateCustomerBranchError(e, t), toastGroup))
+    toast.add(
+      commonErrorToast(
+        translateVisitCollectionError(translateCustomerBranchError(e, t), t),
+        toastGroup,
+      ),
+    )
+    // Someone else deposited a picked collection meanwhile: drop the stale rows.
+    if (isAlreadyDeposited(e)) pickerRef.value?.reset()
     // The config can change between page load and submit — re-check so the
     // pre-flight message stays honest.
     if (chosenStatus.value === 'approved') await loadApprovalConfig()
@@ -746,6 +764,7 @@ async function onFormSubmit(event: FormSubmitEvent) {
     ...invoiceLines.value.map((l) => ({
       lineType: 'invoice' as const,
       invoiceId: l.invoiceId,
+      ...(l.visitCollectionId != null ? { visitCollectionId: l.visitCollectionId } : {}),
       amount: l.amount.toFixed(2),
     })),
     ...adhocRows.value.map((r) => ({

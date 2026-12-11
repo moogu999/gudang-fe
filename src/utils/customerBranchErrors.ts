@@ -12,6 +12,7 @@ const CUSTOMER_BRANCH_ERRORS: Record<string, string> = {
   CUSTOMER_CREDIT_LIMIT_FORBIDDEN: 'customers.messages.creditLimitForbidden',
   CUSTOMER_CREDIT_LIMIT_NEGATIVE: 'customers.validation.creditLimitNegative',
   CUSTOMER_CREDIT_LIMIT_INVALID: 'customers.messages.creditLimitInvalid',
+  CUSTOMER_PAYMENT_TERM_INVALID: 'customers.messages.paymentTermInvalid',
 }
 
 /** The codes this module knows, for tests. */

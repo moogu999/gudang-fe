@@ -15,7 +15,16 @@ export const RADIUS_MIN = 10
 export const RADIUS_MAX = 5000
 export const NOTE_MAX = 200
 
-export const LEVELS: VisitRuleLevel[] = ['required', 'recommended', 'off']
+export const LEVELS: VisitRuleLevel[] = ['required', 'recommended', 'optional', 'off']
+
+/**
+ * The levels a rule's selector shows. A rule that takes Optional shows only its own levels; the
+ * others keep the Required / Recommended / Off row, with levels they don't allow disabled.
+ */
+export function selectableLevels(allowed: VisitRuleLevel[]): VisitRuleLevel[] {
+  if (allowed.includes('optional')) return LEVELS.filter((l) => allowed.includes(l))
+  return LEVELS.filter((l) => l !== 'optional')
+}
 
 /** i18n key of a level label, which depends on the rule's wording style. */
 export function levelLabelKey(style: VisitRuleStyle, level: VisitRuleLevel): string {
@@ -204,7 +213,7 @@ export function humanizeAuditLine(
   const [, prefix, key, rest] = m
   const style = styleOf(key!)
   if (!style || !te(`visitRules.rules.${key}.name`)) return line
-  const labelled = rest!.replace(/\b(required|recommended|off)\b/g, (lvl) =>
+  const labelled = rest!.replace(/\b(required|recommended|optional|off)\b/g, (lvl) =>
     t(levelLabelKey(style, lvl as VisitRuleLevel)),
   )
   return `${prefix}${t(`visitRules.rules.${key}.name`)}${labelled}`

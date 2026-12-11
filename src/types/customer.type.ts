@@ -199,6 +199,9 @@ export type Customer = {
   paysWithGiro?: boolean
   /** Decimal string. null means no limit; "0.00" means cash sales only. */
   creditLimit?: string | null
+  /** Sets the due date of the customer's invoices when they're applied. */
+  paymentTermId?: number | null
+  paymentTerm?: RefLite
   isDraft?: boolean
   createdAt?: string
   createdBy?: number
@@ -344,6 +347,8 @@ export type CreateCustomerV1Dto = {
    * CUSTOMER_CREDIT_LIMIT_WRITE, and echoing the stored value counts as unchanged.
    */
   creditLimit?: string | null
+  /** Always sent: an update replaces the customer, so leaving it out clears the term. */
+  paymentTermId?: number | null
   isDraft: boolean
   addresses?: CustomerAddressDto[]
   bankAccounts?: CustomerBankDto[]

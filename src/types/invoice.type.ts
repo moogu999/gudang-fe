@@ -48,6 +48,8 @@ export interface InvoiceDetail extends InvoiceListItem {
   discountAmount: string
   taxBaseAmount: string
   taxAmount: string
+  /** Set when the invoice was applied under a customer term; absent otherwise. */
+  dueDate?: string | null
   headerDiscounts: InvoiceDiscountItem[]
   lines: InvoiceDetailLine[]
 }

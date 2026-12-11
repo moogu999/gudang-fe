@@ -43,6 +43,8 @@ export interface ArOpenItem {
   customerName: string
   documentDate: string
   ageDays: number
+  /** Set when the invoice was applied under a customer term; absent or null otherwise. */
+  dueDate?: string | null
   totalAmount: string
   settledAmount: string
   outstandingAmount: string

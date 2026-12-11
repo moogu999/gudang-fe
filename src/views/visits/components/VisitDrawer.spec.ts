@@ -75,6 +75,7 @@ function detail(overrides: Partial<Visit> = {}, extra: Partial<VisitDetail> = {}
         ],
       },
     ],
+    collections: [],
     ...extra,
   }
 }
@@ -127,6 +128,45 @@ describe('VisitDrawer', () => {
     expect(w.text()).toContain('Milk')
     expect(w.text()).toContain('VOR-01')
     expect(w.find('[data-testid="drawer-stock-missing"]').exists()).toBe(false)
+  })
+
+  it('lists the collected invoices with their total', async () => {
+    const w = await mountDrawer(
+      detail(
+        { collectionLevel: 'optional' },
+        {
+          collections: [
+            {
+              id: 1,
+              invoiceId: 10,
+              invoiceNo: 'INV-1',
+              invoiceDate: '2026-11-01',
+              amount: '1500000.50',
+            },
+            {
+              id: 2,
+              invoiceId: 11,
+              invoiceNo: 'INV-2',
+              invoiceDate: '2026-11-02',
+              amount: '250000',
+            },
+          ],
+        },
+      ),
+    )
+    expect(w.findAll('[data-testid="collection-row"]')).toHaveLength(2)
+    expect(w.get('[data-testid="collection-total"]').text()).toBe('1,750,000.50')
+  })
+
+  it('says nothing was collected when the visit offered collection', async () => {
+    const w = await mountDrawer(detail({ collectionLevel: 'optional' }))
+    expect(w.find('[data-testid="drawer-no-collection"]').exists()).toBe(true)
+  })
+
+  it('hides the collection section when the rule was off', async () => {
+    const w = await mountDrawer(detail({ collectionLevel: 'off' }))
+    expect(w.find('[data-testid="drawer-no-collection"]').exists()).toBe(false)
+    expect(w.find('[data-testid="drawer-collections"]').exists()).toBe(false)
   })
 
   it('flags a required stock check that was not done', async () => {

@@ -40,7 +40,10 @@ function respond(
 
 interface RowLike {
   invoiceId: number
+  visitCollectionId?: number | null
 }
+
+const rowKey = (r: RowLike) => r.visitCollectionId ?? r.invoiceId
 
 // See ApPaymentOpenItemPicker.spec.ts: PrimeVue's DataTable calls each Column's #body slot
 // itself, so a template-only stub can't forward per-row data — this one reads the slots off
@@ -53,14 +56,14 @@ const DataTableStub = defineComponent({
     return () => {
       const columnVNodes = (slots.default?.() ?? []) as VNode[]
       const rows = (props.value as RowLike[]).map((item) => {
-        const selected = (props.selection as RowLike[]).some((s) => s.invoiceId === item.invoiceId)
+        const selected = (props.selection as RowLike[]).some((s) => rowKey(s) === rowKey(item))
         const bodies = columnVNodes.map((col) => {
           const bodySlot = (col.children as Record<string, unknown> | null)?.body as
             | ((scope: { data: RowLike }) => VNode[])
             | undefined
           return bodySlot ? bodySlot({ data: item }) : null
         })
-        return h('div', { class: 'row', key: item.invoiceId }, [
+        return h('div', { class: 'row', key: rowKey(item) }, [
           h('input', {
             type: 'checkbox',
             class: 'row-checkbox',
@@ -218,5 +221,82 @@ describe('CashDepositManifestPicker', () => {
     await flushPromises()
 
     expect(lastLines(wrapper).map((l) => [l.invoiceId, l.amount])).toEqual([[1, 600]])
+  })
+
+  describe('visit_collection mode', () => {
+    function visitRow(collectionId: number, invoiceId: number, amount: string): ManifestCandidate {
+      return {
+        ...candidate(invoiceId, amount),
+        totalAmount: '5000000',
+        visitCollectionId: collectionId,
+        visitDate: '2026-12-09',
+        collectedAmount: amount,
+      }
+    }
+
+    it('ticks nothing up front and shows the collected amount read-only', async () => {
+      manifestCandidates.mockResolvedValue(
+        respond('visit_collection', [visitRow(31, 1, '1500000.5')]),
+      )
+      const wrapper = mountPicker()
+      await flushPromises()
+
+      expect(wrapper.emitted('update:mode')!.at(-1)).toEqual(['visit_collection'])
+      expect(lastLines(wrapper)).toEqual([])
+      expect(wrapper.find('.amount').exists()).toBe(false)
+      expect(wrapper.get('[data-testid="visit-collection-amount"]').text()).toBe('1,500,000.50')
+    })
+
+    it('keeps two visits of one invoice apart and carries the collection id', async () => {
+      manifestCandidates.mockResolvedValue(
+        respond('visit_collection', [visitRow(31, 1, '1000000'), visitRow(32, 1, '250000')]),
+      )
+      const wrapper = mountPicker()
+      await flushPromises()
+
+      const boxes = wrapper.findAll('.row-checkbox')
+      await boxes[0]!.trigger('change')
+      await boxes[1]!.trigger('change')
+
+      const lines = lastLines(wrapper)
+      expect(lines).toHaveLength(2)
+      expect(lines.map((l) => [l.visitCollectionId, l.invoiceId, l.amount])).toEqual([
+        [31, 1, 1000000],
+        [32, 1, 250000],
+      ])
+      expect(lines[0]!.visitDate).toBe('2026-12-09')
+    })
+
+    it('seeds a saved draft by collection id with its amount as the cap', async () => {
+      manifestCandidates.mockResolvedValue(respond('visit_collection', []))
+      const wrapper = mountPicker({
+        preselect: false,
+        initialLines: [
+          {
+            id: 1,
+            lineType: 'invoice',
+            invoiceId: 1,
+            invoiceNo: 'INV-1',
+            visitCollectionId: 31,
+            visitDate: '2026-12-09',
+            customerId: 1,
+            customerName: 'Toko Makmur',
+            categoryId: null,
+            categoryName: null,
+            note: null,
+            referenceAmount: '5000000',
+            amount: '1000000',
+          },
+        ],
+      })
+      await flushPromises()
+
+      const [line] = lastLines(wrapper)
+      expect(line).toMatchObject({
+        visitCollectionId: 31,
+        amount: 1000000,
+        remainingAmount: 1000000,
+      })
+    })
   })
 })

@@ -17,7 +17,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SelectButton from 'primevue/selectbutton'
 import type { VisitRuleLevel, VisitRuleStyle } from '@/types/visitRule.type'
-import { LEVELS, levelLabelKey } from '../visitRuleHelpers'
+import { levelLabelKey, selectableLevels } from '../visitRuleHelpers'
 
 const props = defineProps<{
   modelValue: VisitRuleLevel
@@ -37,7 +37,7 @@ watch(
 )
 
 const options = computed(() =>
-  LEVELS.map((level) => ({
+  selectableLevels(props.allowedLevels).map((level) => ({
     value: level,
     label: t(levelLabelKey(props.levelStyle, level)),
     disabled: !props.allowedLevels.includes(level),

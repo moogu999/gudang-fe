@@ -8,6 +8,7 @@ import {
   pinnedRows,
   radiusErrorKeys,
   sameValueMap,
+  selectableLevels,
   shouldDeleteTeam,
   withLevel,
 } from './visitRuleHelpers'
@@ -199,5 +200,31 @@ describe('humanizeAuditLine', () => {
       'something_else: required',
     )
     expect(humanizeAuditLine('plain text', styleOf, t, te)).toBe('plain text')
+  })
+})
+
+describe('selectableLevels', () => {
+  it('keeps the classic three for a rule without Optional', () => {
+    expect(selectableLevels(['required', 'off'])).toEqual(['required', 'recommended', 'off'])
+  })
+
+  it('shows only its own levels for a rule that takes Optional', () => {
+    expect(selectableLevels(['optional', 'off'])).toEqual(['optional', 'off'])
+  })
+})
+
+describe('humanizeAuditLine with Optional', () => {
+  it('labels the optional level', () => {
+    const labels: Record<string, string> = {
+      'visitRules.rules.collection.name': 'Collection',
+      'visitRules.levels.mandatory.optional': 'Optional',
+      'visitRules.levels.mandatory.off': 'Off',
+    }
+    const t = (k: string) => labels[k] ?? k
+    const te = (k: string) => k in labels
+    const styleOf = () => 'mandatory' as const
+    expect(humanizeAuditLine('collection: optional → off', styleOf, t, te)).toBe(
+      'Collection: Optional → Off',
+    )
   })
 })

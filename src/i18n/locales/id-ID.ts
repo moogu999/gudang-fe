@@ -1527,6 +1527,7 @@ export default {
       npwpName: 'Nama NPWP',
       npwpAddress: 'Alamat NPWP',
       siupNib: 'SIUP / NIB',
+      paymentTerm: 'Termin Pembayaran',
       paysWithGiro: 'Bayar dengan Giro',
       bankName: 'Nama Bank',
       accountNumber: 'Nomor Rekening',
@@ -1551,6 +1552,7 @@ export default {
       selectBranch: 'Pilih cabang',
       allBranches: 'Semua cabang saya',
       selectBranchFirst: 'Pilih cabang terlebih dahulu',
+      selectPaymentTerm: 'Pilih termin pembayaran',
       selectCurrency: 'Pilih Mata Uang',
       selectCountry: 'Pilih Negara',
       selectProvince: 'Pilih Provinsi',
@@ -1615,6 +1617,7 @@ export default {
     messages: {
       creditLimitForbidden: 'Anda tidak memiliki izin untuk mengubah limit kredit',
       creditLimitInvalid: 'Limit kredit bukan nominal yang valid',
+      paymentTermInvalid: 'Pilih termin pembayaran yang aktif.',
       branchNotAllowed: 'Anda tidak terdaftar di cabang ini',
       branchChange: 'Cabang customer tidak dapat diubah',
       partnerBranchMismatch:
@@ -1631,6 +1634,8 @@ export default {
       title: 'Kredit',
       limit: 'Limit kredit',
       limitHelp: 'Kosongkan jika tanpa limit. 0 berarti hanya penjualan tunai.',
+      paymentTermHelp:
+        'Menentukan jatuh tempo faktur baru. Kosongkan jika faktur tanpa jatuh tempo.',
       noPermission: 'Anda tidak memiliki izin untuk mengubah limit kredit.',
       exposureTitle: 'Eksposur saat ini',
       openAr: 'Piutang terbuka',
@@ -3979,6 +3984,7 @@ export default {
       mode: {
         driver: 'Driver — invoice tunai',
         collector: 'Kolektor — piutang',
+        visit_collection: 'Salesman — tagihan kunjungan',
         adhoc: 'Hanya ad-hoc',
       },
       search: 'Cari nomor invoice atau pelanggan',
@@ -3994,6 +4000,11 @@ export default {
         partial: 'Sebagian',
       },
       empty: 'Tidak ada invoice yang dapat disetor.',
+      emptyVisit: 'Tidak ada tagihan kunjungan yang menunggu disetor.',
+      visitCollectionHint:
+        'Uang tunai yang ditagih salesman pada kunjungan yang sudah selesai sampai tanggal setoran. Setiap nominal mengikuti jumlah yang ditagih.',
+      visitDate: 'Tanggal kunjungan',
+      collected: 'Ditagih',
       selectedSummary: '{count} invoice dipilih',
       selectedTotal: 'Total',
     },
@@ -4051,6 +4062,15 @@ export default {
       notFound: 'Setoran kas tidak ditemukan.',
       approvalInfo:
         'Dengan angka saat ini, selisih melebihi batas cabang sehingga penyelesaian setoran ini memerlukan persetujuan.',
+    },
+    errors: {
+      visitCollectionAlreadyDeposited:
+        'Tagihan kunjungan yang dipilih sudah ada di setoran lain. Daftar sudah dimuat ulang.',
+      visitCollectionNotDepositable:
+        'Tagihan kunjungan yang dipilih tidak bisa disetor di sini: milik salesman lain, kunjungannya masih berjalan, atau tanggalnya setelah tanggal setoran.',
+      visitCollectionAmountMismatch: 'Tagihan kunjungan harus disetor sebesar jumlah yang ditagih.',
+      visitCollectionLinesNotAllowed: 'Hanya setoran Salesman yang menerima tagihan kunjungan.',
+      visitCollectionDuplicateLine: 'Tagihan kunjungan yang sama ada dua kali di setoran.',
     },
   },
   bankSettlements: {
@@ -4209,6 +4229,7 @@ export default {
       selectCustomerFirst: 'Pilih pelanggan untuk melihat invoice outstanding.',
       invoiceNo: 'Invoice',
       age: 'Umur',
+      dueDate: 'Jatuh tempo {date}',
       ageDays: '{days} hari',
       aging: {
         ok: 'Hingga 14 hari',
@@ -4999,6 +5020,11 @@ export default {
       available: 'Tersedia',
       storeQty: 'Qty toko',
       displayQty: 'Qty display',
+      collection: 'Tagihan',
+      noCollection: 'Tidak ada yang ditagih.',
+      invoice: 'Faktur',
+      collectedAmount: 'Ditagih',
+      collectionTotal: 'Total',
       yes: 'Ya',
       no: 'Tidak',
       closedAt: 'Ditutup',
@@ -5224,8 +5250,18 @@ export default {
       end_of_day: 'Akhir hari · mengunci Mulai Kunjungan hari berikutnya',
     },
     levels: {
-      mandatory: { required: 'Wajib', recommended: 'Dianjurkan', off: 'Mati' },
-      block: { required: 'Block', recommended: 'Warning + alasan', off: 'Mati' },
+      mandatory: {
+        required: 'Wajib',
+        recommended: 'Dianjurkan',
+        optional: 'Opsional',
+        off: 'Mati',
+      },
+      block: {
+        required: 'Block',
+        recommended: 'Warning + alasan',
+        optional: 'Opsional',
+        off: 'Mati',
+      },
     },
     modes: {
       taking_order: 'TO',
@@ -5356,6 +5392,12 @@ export default {
         name: 'Survei',
         description: 'Isi survei reguler yang ditandai Wajib.',
         setIn: 'Master Survei.',
+      },
+      collection: {
+        name: 'Tagihan',
+        description:
+          'Menagih tunai atas faktur kredit terbuka pelanggan saat kunjungan. Opsional menawarkannya tanpa pernah mengunci check-out. Untuk saat ini hanya Taking Order.',
+        setIn: 'Jatuh tempo: Termin Pembayaran di master Pelanggan.',
       },
       close_day: {
         name: 'Tutup hari',
@@ -6700,6 +6742,7 @@ export default {
   invoices: {
     title: 'Faktur',
     fields: {
+      dueDate: 'Jatuh Tempo',
       no: 'No. Faktur',
       doNo: 'No. DO',
       customer: 'Pelanggan',

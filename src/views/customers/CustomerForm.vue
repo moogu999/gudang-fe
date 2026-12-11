@@ -686,6 +686,40 @@
                   </div>
                 </div>
 
+                <!-- Term of payment -->
+                <div class="flex flex-col gap-2 md:flex-row md:items-start md:gap-4">
+                  <label
+                    for="paymentTermId"
+                    class="w-full text-sm font-semibold sm:text-base md:w-40"
+                  >
+                    {{ t('customers.fields.paymentTerm') }}
+                  </label>
+                  <div class="flex w-full flex-col gap-1">
+                    <InfiniteSelect
+                      id="paymentTermId"
+                      class="w-full"
+                      option-label="name"
+                      option-value="id"
+                      :fetch-fn="(q) => PaymentTermsService.list(q)"
+                      :initial-option="initialPaymentTerm"
+                      :model-value="formData.paymentTermId ?? null"
+                      :disabled="disabled"
+                      :placeholder="t('customers.labels.selectPaymentTerm')"
+                      :custom-filters="paymentTermFilters"
+                      show-clear
+                      sort-by="name"
+                      sort-operator="asc"
+                      data-testid="payment-term-select"
+                      @update:model-value="
+                        formData.paymentTermId = typeof $event === 'number' ? $event : null
+                      "
+                    />
+                    <small class="text-surface-500">{{
+                      t('customers.credit.paymentTermHelp')
+                    }}</small>
+                  </div>
+                </div>
+
                 <!-- Exposure summary (existing customers only) -->
                 <div
                   v-if="customer?.id && exposure"
@@ -807,6 +841,7 @@ import BankingSection from './components/BankingSection.vue'
 import OperationalSection from './components/OperationalSection.vue'
 import {
   CurrenciesService,
+  PaymentTermsService,
   CitiesService,
   CustomersService,
   CustomerOutletTypesService,
@@ -945,6 +980,7 @@ const formData = reactive({
   paysWithGiro: false,
   // Credit: null means no limit, 0 means cash sales only.
   creditLimit: null as number | null,
+  paymentTermId: null as number | null,
   // Child arrays
   addresses: [] as CustomerAddress[],
   bankAccounts: [] as CustomerBankAccount[],
@@ -957,6 +993,11 @@ const initialOutletType = ref<{ id: number; name: string } | undefined>(undefine
 const initialChannel = ref<{ id: number; name: string } | undefined>(undefined)
 const initialCategory = ref<{ id: number; name: string } | undefined>(undefined)
 const initialCurrency = ref<{ id: number; code: string } | undefined>(undefined)
+const initialPaymentTerm = ref<{ id: number; name: string } | undefined>(undefined)
+// A newly picked term must be active; a deactivated term the customer already has stays.
+const paymentTermFilters = [
+  { filterBy: 'isActive', filterOperator: FilterOperator.EQUAL, filterValue: 'true' },
+]
 const initialArea = ref<{ id: number; name: string } | undefined>(undefined)
 const initialSellTo = ref<{ id: number; name: string } | undefined>(undefined)
 const initialDeliverTo = ref<{ id: number; name: string } | undefined>(undefined)
@@ -1009,6 +1050,7 @@ watch(
     formData.siupNib = c.siupNib ?? ''
     formData.paysWithGiro = c.paysWithGiro ?? false
     formData.creditLimit = c.creditLimit != null ? parseFloat(c.creditLimit) : null
+    formData.paymentTermId = c.paymentTermId ?? null
     formData.addresses = c.addresses ? [...c.addresses] : []
     formData.bankAccounts = c.bankAccounts ? [...c.bankAccounts] : []
     formData.operatingHours =
@@ -1021,6 +1063,7 @@ watch(
     if (c.channel) initialChannel.value = { id: c.channelId!, name: c.channel.name }
     if (c.category) initialCategory.value = { id: c.categoryId!, name: c.category.name }
     if (c.currency) initialCurrency.value = { id: c.currencyId!, code: c.currency.code }
+    if (c.paymentTerm) initialPaymentTerm.value = { id: c.paymentTermId!, name: c.paymentTerm.name }
     if (c.area) initialArea.value = { id: c.areaId!, name: c.area.name }
     if (c.sellTo) initialSellTo.value = { id: c.sellToId!, name: c.sellTo.name }
     if (c.deliverTo) initialDeliverTo.value = { id: c.deliverToId!, name: c.deliverTo.name }
@@ -1239,6 +1282,8 @@ function buildDto(isDraft: boolean): CreateCustomerV1Dto {
     // Always sent: the server compares it with the stored value, and only a change needs
     // CUSTOMER_CREDIT_LIMIT_WRITE.
     creditLimit: formData.creditLimit == null ? null : formData.creditLimit.toFixed(2),
+    // Always sent: an update replaces the whole customer, so leaving it out clears the term.
+    paymentTermId: formData.paymentTermId,
     isDraft,
     addresses: formData.addresses.map((a) => ({
       id: a.id,

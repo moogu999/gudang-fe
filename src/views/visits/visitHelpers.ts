@@ -113,3 +113,19 @@ export function checkInOutText(inAt?: string | null, outAt?: string | null): str
     ? `${formatClockTime(inAt)} – ${formatClockTime(outAt)}`
     : `${formatClockTime(inAt)} –`
 }
+
+const moneyFormat = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/** Decimal string → `1,500,000.50`. */
+export function moneyText(amount: string): string {
+  return moneyFormat.format(Number(amount) || 0)
+}
+
+/** Sum of decimal strings, in cents so the total doesn't drift. */
+export function sumAmounts(amounts: string[]): string {
+  const cents = amounts.reduce((acc, a) => acc + Math.round((Number(a) || 0) * 100), 0)
+  return (cents / 100).toFixed(2)
+}

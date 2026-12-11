@@ -15,8 +15,12 @@
         />
       </h3>
 
+      <p v-if="isVisitMode" class="mb-3 text-sm text-stone-500">
+        {{ t('cashDeposits.picker.visitCollectionHint') }}
+      </p>
+
       <InputText
-        v-if="mode === 'collector'"
+        v-if="paginated"
         v-model="search"
         :placeholder="t('cashDeposits.picker.search')"
         class="mb-3 w-full sm:w-80"
@@ -29,12 +33,12 @@
            table needs a per-row editable amount column besides. -->
       <DataTable
         :value="items"
-        data-key="invoiceId"
+        :data-key="isVisitMode ? 'visitCollectionId' : 'invoiceId'"
         selection-mode="multiple"
         :selection="selectionForPage"
         :select-all="allPickedOnPage"
         :lazy="true"
-        :paginator="mode === 'collector'"
+        :paginator="paginated"
         :rows="pageSize"
         :total-records="total"
         :rows-per-page-options="[10, 25, 50]"
@@ -47,21 +51,40 @@
         @select-all-change="onSelectAllChange"
       >
         <Column selection-mode="multiple" header-style="width: 3rem" />
+        <Column v-if="isVisitMode" :header="t('cashDeposits.picker.visitDate')">
+          <template #body="{ data }">{{
+            data.visitDate ? dayjs(data.visitDate).format(DateFormat.DATE) : '—'
+          }}</template>
+        </Column>
+        <Column v-if="isVisitMode" :header="t('cashDeposits.picker.customer')">
+          <template #body="{ data }">{{ data.customerName }}</template>
+        </Column>
         <Column :header="t('cashDeposits.picker.invoiceNo')">
           <template #body="{ data }">
             <div class="font-medium">{{ data.invoiceNo }}</div>
             <div class="text-xs text-stone-500">{{ data.deliveryOrderNo }}</div>
           </template>
         </Column>
-        <Column :header="t('cashDeposits.picker.customer')">
+        <Column v-if="!isVisitMode" :header="t('cashDeposits.picker.customer')">
           <template #body="{ data }">{{ data.customerName }}</template>
         </Column>
-        <Column :header="t('cashDeposits.picker.age')">
+        <Column v-if="isVisitMode" :header="t('cashDeposits.picker.collected')" class="text-right">
+          <template #body="{ data }">
+            <span data-testid="visit-collection-amount">{{
+              formatNumber(parseFloat(data.collectedAmount ?? data.remainingAmount) || 0)
+            }}</span>
+          </template>
+        </Column>
+        <Column v-if="!isVisitMode" :header="t('cashDeposits.picker.age')">
           <template #body="{ data }">{{
             t('cashDeposits.picker.ageDays', { days: data.ageDays })
           }}</template>
         </Column>
-        <Column :header="t('cashDeposits.picker.receivable')" class="text-right">
+        <Column
+          v-if="!isVisitMode"
+          :header="t('cashDeposits.picker.receivable')"
+          class="text-right"
+        >
           <template #body="{ data }">
             <div>{{ formatNumber(parseFloat(data.remainingAmount)) }}</div>
             <div v-if="parseFloat(data.alreadyDepositedAmount) > 0" class="text-xs text-stone-500">
@@ -73,7 +96,7 @@
             </div>
           </template>
         </Column>
-        <Column :header="t('cashDeposits.picker.received')" class="text-right">
+        <Column v-if="!isVisitMode" :header="t('cashDeposits.picker.received')" class="text-right">
           <template #body="{ data }">
             <InputNumber
               :model-value="amountOf(data)"
@@ -89,7 +112,7 @@
             />
           </template>
         </Column>
-        <Column :header="t('common.labels.status')">
+        <Column v-if="!isVisitMode" :header="t('common.labels.status')">
           <template #body="{ data }">
             <Tag
               v-if="rowStatus(data)"
@@ -99,7 +122,9 @@
           </template>
         </Column>
         <template #empty>
-          <div class="py-6 text-center text-stone-500">{{ t('cashDeposits.picker.empty') }}</div>
+          <div class="py-6 text-center text-stone-500">
+            {{ isVisitMode ? t('cashDeposits.picker.emptyVisit') : t('cashDeposits.picker.empty') }}
+          </div>
         </template>
       </DataTable>
 
@@ -118,6 +143,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import dayjs from 'dayjs'
+import DateFormat from '@/constants/dateFormat'
 import DataTable, { type DataTablePageEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
@@ -130,7 +157,13 @@ import type {
   ManifestCandidate,
   ManifestMode,
 } from '@/types/cashDeposit.type'
-import { clamp, lineStatus, round2, type PickedInvoiceLine } from '../cashDepositLines'
+import {
+  candidateKey,
+  clamp,
+  lineStatus,
+  round2,
+  type PickedInvoiceLine,
+} from '../cashDepositLines'
 
 interface Props {
   employeeId?: number
@@ -174,6 +207,9 @@ const pickedMap = ref(new Map<number, PickedInvoiceLine>())
 // Rows already offered once — driver auto-ticking must not re-tick what the admin unticked.
 const seen = new Set<number>()
 
+const isVisitMode = computed(() => mode.value === 'visit_collection')
+const paginated = computed(() => mode.value === 'collector' || isVisitMode.value)
+
 const pickedRows = computed(() => Array.from(pickedMap.value.values()))
 const pickedTotal = computed(() => round2(pickedRows.value.reduce((s, r) => s + r.amount, 0)))
 
@@ -182,7 +218,7 @@ function emitLines() {
 }
 
 function toPicked(item: ManifestCandidate): PickedInvoiceLine {
-  const remaining = parseFloat(item.remainingAmount) || 0
+  const remaining = parseFloat(item.collectedAmount ?? item.remainingAmount) || 0
   return {
     invoiceId: item.invoiceId,
     invoiceNo: item.invoiceNo,
@@ -190,6 +226,9 @@ function toPicked(item: ManifestCandidate): PickedInvoiceLine {
     totalAmount: parseFloat(item.totalAmount) || 0,
     remainingAmount: remaining,
     amount: remaining,
+    ...(item.visitCollectionId != null
+      ? { visitCollectionId: item.visitCollectionId, visitDate: item.visitDate ?? undefined }
+      : {}),
   }
 }
 
@@ -244,10 +283,11 @@ async function fetchData(p: number) {
 
     let changed = false
     for (const item of res.data) {
-      if (seen.has(item.invoiceId)) continue
-      seen.add(item.invoiceId)
-      if (res.mode === 'driver' && props.preselect && !pickedMap.value.has(item.invoiceId)) {
-        pickedMap.value.set(item.invoiceId, toPicked(item))
+      const key = candidateKey(item)
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (res.mode === 'driver' && props.preselect && !pickedMap.value.has(key)) {
+        pickedMap.value.set(key, toPicked(item))
         changed = true
       }
     }
@@ -279,44 +319,46 @@ function applySearch() {
 // ---------------------------------------------------------------------------
 
 const selectionForPage = computed(() =>
-  items.value.filter((item) => pickedMap.value.has(item.invoiceId)),
+  items.value.filter((item) => pickedMap.value.has(candidateKey(item))),
 )
 
 // PrimeVue's header "select all" checkbox only emits `select-all-change` when the
 // `select-all` prop is non-null (see DataTable's toggleRowsWithCheckbox).
 const allPickedOnPage = computed(
-  () => items.value.length > 0 && items.value.every((item) => pickedMap.value.has(item.invoiceId)),
+  () =>
+    items.value.length > 0 && items.value.every((item) => pickedMap.value.has(candidateKey(item))),
 )
 
 function isPicked(item: ManifestCandidate): boolean {
-  return pickedMap.value.has(item.invoiceId)
+  return pickedMap.value.has(candidateKey(item))
 }
 
 function amountOf(item: ManifestCandidate): number {
-  return pickedMap.value.get(item.invoiceId)?.amount ?? 0
+  return pickedMap.value.get(candidateKey(item))?.amount ?? 0
 }
 
 function rowStatus(item: ManifestCandidate) {
-  const entry = pickedMap.value.get(item.invoiceId)
+  const entry = pickedMap.value.get(candidateKey(item))
   return entry ? lineStatus(entry.amount, parseFloat(item.remainingAmount) || 0) : null
 }
 
 function onRowSelect(event: { data: ManifestCandidate }) {
-  pickedMap.value.set(event.data.invoiceId, toPicked(event.data))
+  pickedMap.value.set(candidateKey(event.data), toPicked(event.data))
   emitLines()
 }
 
 function onRowUnselect(event: { data: ManifestCandidate }) {
-  pickedMap.value.delete(event.data.invoiceId)
+  pickedMap.value.delete(candidateKey(event.data))
   emitLines()
 }
 
 function onSelectAllChange(event: { checked: boolean }) {
   for (const item of items.value) {
     if (event.checked) {
-      if (!pickedMap.value.has(item.invoiceId)) pickedMap.value.set(item.invoiceId, toPicked(item))
+      if (!pickedMap.value.has(candidateKey(item)))
+        pickedMap.value.set(candidateKey(item), toPicked(item))
     } else {
-      pickedMap.value.delete(item.invoiceId)
+      pickedMap.value.delete(candidateKey(item))
     }
   }
   emitLines()
@@ -324,7 +366,7 @@ function onSelectAllChange(event: { checked: boolean }) {
 
 // Clamp here, not just via :min/:max — the InputNumber props alone do not clamp typed input.
 function onAmountUpdate(item: ManifestCandidate, value: number | null) {
-  const entry = pickedMap.value.get(item.invoiceId)
+  const entry = pickedMap.value.get(candidateKey(item))
   if (!entry) return
   entry.remainingAmount = parseFloat(item.remainingAmount) || 0
   entry.amount = clamp(value, entry.remainingAmount)
@@ -346,18 +388,29 @@ function seedInitialLines() {
   pickedMap.value = new Map(
     props.initialLines
       .filter((l) => l.lineType === 'invoice' && l.invoiceId != null)
-      .map((l) => {
+      .map((l): [number, PickedInvoiceLine] => {
         const amount = parseFloat(l.amount) || 0
         const total = parseFloat(l.referenceAmount ?? '0') || 0
+        const visit = l.visitCollectionId != null
         return [
-          l.invoiceId as number,
+          candidateKey({
+            invoiceId: l.invoiceId as number,
+            visitCollectionId: l.visitCollectionId,
+          }),
           {
             invoiceId: l.invoiceId as number,
             invoiceNo: l.invoiceNo ?? '',
             customerName: l.customerName ?? '',
             totalAmount: total,
-            remainingAmount: total,
+            // A visit line's amount is the collected amount, so it is also its cap.
+            remainingAmount: visit ? amount : total,
             amount,
+            ...(visit
+              ? {
+                  visitCollectionId: l.visitCollectionId as number,
+                  visitDate: l.visitDate ?? undefined,
+                }
+              : {}),
           },
         ]
       }),

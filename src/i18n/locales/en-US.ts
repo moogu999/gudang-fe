@@ -1524,6 +1524,7 @@ export default {
       npwpName: 'NPWP Name',
       npwpAddress: 'NPWP Address',
       siupNib: 'SIUP / NIB',
+      paymentTerm: 'Term of Payment',
       paysWithGiro: 'Pays with Giro',
       bankName: 'Bank Name',
       accountNumber: 'Account Number',
@@ -1548,6 +1549,7 @@ export default {
       selectBranch: 'Select branch',
       allBranches: 'All my branches',
       selectBranchFirst: 'Select a branch first',
+      selectPaymentTerm: 'Select term of payment',
       selectCurrency: 'Select Currency',
       selectCountry: 'Select Country',
       selectProvince: 'Select Province',
@@ -1612,6 +1614,7 @@ export default {
     messages: {
       creditLimitForbidden: "You don't have permission to change the credit limit",
       creditLimitInvalid: 'The credit limit is not a valid amount',
+      paymentTermInvalid: 'Pick an active term of payment.',
       branchNotAllowed: 'You are not assigned to this branch',
       branchChange: "A customer's branch can't be changed",
       partnerBranchMismatch:
@@ -1628,6 +1631,8 @@ export default {
       title: 'Credit',
       limit: 'Credit limit',
       limitHelp: 'Leave empty for no limit. 0 means cash sales only.',
+      paymentTermHelp:
+        'Sets the due date of new invoices. Leave empty for invoices without a due date.',
       noPermission: "You don't have permission to change the credit limit.",
       exposureTitle: 'Current exposure',
       openAr: 'Open receivables',
@@ -3974,6 +3979,7 @@ export default {
       mode: {
         driver: 'Driver — cash invoices',
         collector: 'Collector — receivables',
+        visit_collection: 'Salesman — visit collections',
         adhoc: 'Ad-hoc only',
       },
       search: 'Search invoice number or customer',
@@ -3989,6 +3995,11 @@ export default {
         partial: 'Partial',
       },
       empty: 'No depositable invoices.',
+      emptyVisit: 'No visit collections waiting to be deposited.',
+      visitCollectionHint:
+        'Cash the salesman collected on finished visits up to the deposit date. Each amount is fixed to what was collected.',
+      visitDate: 'Visit date',
+      collected: 'Collected',
       selectedSummary: '{count} invoices selected',
       selectedTotal: 'Total',
     },
@@ -4046,6 +4057,16 @@ export default {
       notFound: 'Cash deposit not found.',
       approvalInfo:
         'With the current figures the variance exceeds the branch threshold, so completing this deposit will require approval.',
+    },
+    errors: {
+      visitCollectionAlreadyDeposited:
+        'A picked visit collection is already on another deposit. The list has been refreshed.',
+      visitCollectionNotDepositable:
+        "A picked visit collection can't be deposited here: it belongs to another salesman, its visit is still open, or it is dated after the deposit date.",
+      visitCollectionAmountMismatch:
+        'A visit collection must be deposited at the amount collected.',
+      visitCollectionLinesNotAllowed: 'Only a Salesman deposit takes visit collections.',
+      visitCollectionDuplicateLine: 'The same visit collection is on the deposit twice.',
     },
   },
   bankSettlements: {
@@ -4201,6 +4222,7 @@ export default {
     invoices: {
       selectCustomerFirst: 'Select a customer to see its outstanding invoices.',
       invoiceNo: 'Invoice',
+      dueDate: 'Due {date}',
       age: 'Age',
       ageDays: '{days} days',
       aging: {
@@ -4993,6 +5015,11 @@ export default {
       storeQty: 'Store qty',
       displayQty: 'Display qty',
       yes: 'Yes',
+      collection: 'Collection',
+      noCollection: 'Nothing was collected.',
+      invoice: 'Invoice',
+      collectedAmount: 'Collected',
+      collectionTotal: 'Total',
       no: 'No',
       closedAt: 'Closed',
       closedBy: 'Closed by',
@@ -5214,8 +5241,18 @@ export default {
       end_of_day: "End of day · locks the next day's Start Visit",
     },
     levels: {
-      mandatory: { required: 'Required', recommended: 'Recommended', off: 'Off' },
-      block: { required: 'Block', recommended: 'Warning + reason', off: 'Off' },
+      mandatory: {
+        required: 'Required',
+        recommended: 'Recommended',
+        optional: 'Optional',
+        off: 'Off',
+      },
+      block: {
+        required: 'Block',
+        recommended: 'Warning + reason',
+        optional: 'Optional',
+        off: 'Off',
+      },
     },
     modes: {
       taking_order: 'TO',
@@ -5342,6 +5379,12 @@ export default {
         name: 'Survey',
         description: 'Fill in the regular surveys flagged Required.',
         setIn: 'Survey master.',
+      },
+      collection: {
+        name: 'Collection',
+        description:
+          "Collect cash on the customer's open credit invoices during the visit. Optional offers it without ever locking check-out. Taking Order only for now.",
+        setIn: 'Due dates: Term of Payment on the Customer master.',
       },
       close_day: {
         name: 'Close day',
@@ -6680,6 +6723,7 @@ export default {
     title: 'Invoices',
     fields: {
       no: 'Invoice Number',
+      dueDate: 'Due Date',
       doNo: 'DO Number',
       customer: 'Customer',
       totalAmount: 'Total Amount',

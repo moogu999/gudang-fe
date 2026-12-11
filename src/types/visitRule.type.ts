@@ -1,4 +1,5 @@
-export type VisitRuleLevel = 'required' | 'recommended' | 'off'
+/** `optional` offers an activity without a pill and never locks check-out. */
+export type VisitRuleLevel = 'required' | 'recommended' | 'optional' | 'off'
 export type VisitRuleStyle = 'mandatory' | 'block'
 export type VisitRuleSource = 'default' | 'company' | 'team' | 'employee' | 'n/a'
 export type VisitRuleMode = 'taking_order' | 'canvass'

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import type { SalesOrderStatus } from '@/types/salesOrder.type'
 import type { VisitDayRow, VisitDayStatus, VisitDisplayStatus, VisitRow } from '@/types/visit.type'
 
 export type Severity = 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast'
@@ -128,4 +129,12 @@ export function moneyText(amount: string): string {
 export function sumAmounts(amounts: string[]): string {
   const cents = amounts.reduce((acc, a) => acc + Math.round((Number(a) || 0) * 100), 0)
   return (cents / 100).toFixed(2)
+}
+
+/** Tag severity of a sales order status, as on the sales order list. */
+export function orderStatusSeverity(status: SalesOrderStatus): Severity {
+  if (status === 'approved') return 'success'
+  if (status === 'applied') return 'info'
+  if (status === 'need_approval') return 'warn'
+  return 'secondary'
 }

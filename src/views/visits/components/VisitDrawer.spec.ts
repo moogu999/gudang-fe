@@ -101,6 +101,10 @@ const stubs = {
     template:
       '<textarea data-testid="close-note" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
+  RouterLink: {
+    props: ['to'],
+    template: '<a v-bind="$attrs" :data-to="to.name + \'/\' + to.params.id"><slot /></a>',
+  },
   BaseMap: {
     props: ['markers', 'circles'],
     template:
@@ -243,6 +247,95 @@ describe('VisitDrawer', () => {
       expect(w.find('[data-testid="close-dialog"]').exists()).toBe(false)
       expect(w.get('[data-testid="drawer-close-note"]').text()).toBe('Phone lost')
       expect(w.text()).toContain('Siti')
+    })
+  })
+
+  describe('order section', () => {
+    const orders = [
+      { id: 11, no: 'SO-001', status: 'need_approval' as const, totalAmount: '1500000' },
+      { id: 12, no: 'SO-002', status: 'approved' as const, totalAmount: '250000.5' },
+    ]
+
+    it('lists the orders with a link to the SO when allowed', async () => {
+      permissions = [54]
+      const w = await mountDrawer(detail({}, { orders }))
+      const rows = w.findAll('[data-testid="order-row"]')
+      expect(rows).toHaveLength(2)
+      expect(rows[0]!.text()).toContain('salesOrders.status.need_approval')
+      expect(rows[0]!.text()).toContain('1,500,000.00')
+      const link = rows[0]!.get('[data-testid="order-link"]')
+      expect(link.attributes('data-to')).toBe('SalesOrderDetail/11')
+      expect(link.text()).toBe('SO-001')
+      expect(w.find('[data-testid="drawer-no-order"]').exists()).toBe(false)
+      expect(w.find('[data-testid="drawer-order-empty"]').exists()).toBe(false)
+    })
+
+    it('shows the SO no. as plain text without SO read permission', async () => {
+      permissions = []
+      const w = await mountDrawer(detail({}, { orders }))
+      expect(w.find('[data-testid="order-link"]').exists()).toBe(false)
+      expect(w.findAll('[data-testid="order-row"]')[1]!.text()).toContain('SO-002')
+    })
+
+    it('shows the no-order reason with its note', async () => {
+      const w = await mountDrawer(
+        detail(
+          {},
+          {
+            orders: [],
+            noOrder: {
+              reasonCode: 'OTO-02',
+              reasonName: 'Store closed',
+              note: 'Owner away',
+              at: '2026-11-19T01:30:00Z',
+            },
+          },
+        ),
+      )
+      const box = w.get('[data-testid="drawer-no-order"]')
+      expect(box.text()).toContain('visits.drawer.order.noOrder')
+      expect(box.text()).toContain('OTO-02 · Store closed')
+      expect(w.get('[data-testid="drawer-no-order-note"]').text()).toBe('Owner away')
+      expect(w.find('[data-testid="drawer-orders"]').exists()).toBe(false)
+    })
+
+    it('shows a dash when there is neither, and hides the MSL list when empty', async () => {
+      const w = await mountDrawer(detail())
+      expect(w.find('[data-testid="drawer-order-empty"]').exists()).toBe(true)
+      expect(w.find('[data-testid="drawer-msl-reasons"]').exists()).toBe(false)
+    })
+
+    it('lists the must-sell items not sold with their reasons', async () => {
+      const w = await mountDrawer(
+        detail(
+          {},
+          {
+            orders,
+            mslReasons: [
+              {
+                productId: 1,
+                productCode: 'P-01',
+                productName: 'Teh Botol',
+                reasonCode: 'MSL-01',
+                reasonName: 'Overstock',
+              },
+              {
+                productId: 2,
+                productCode: 'P-02',
+                productName: 'Kopi',
+                reasonCode: 'MSL-03',
+                reasonName: 'Other',
+                note: 'Price too high',
+              },
+            ],
+          },
+        ),
+      )
+      const rows = w.findAll('[data-testid="msl-reason-row"]')
+      expect(rows).toHaveLength(2)
+      expect(rows[0]!.text()).toContain('P-01')
+      expect(rows[0]!.text()).toContain('MSL-01 · Overstock')
+      expect(rows[1]!.text()).toContain('Price too high')
     })
   })
 })

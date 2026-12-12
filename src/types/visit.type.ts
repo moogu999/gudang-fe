@@ -1,3 +1,5 @@
+import type { SalesOrderStatus } from './salesOrder.type'
+
 /**
  * Visits: what a salesman actually did at each outlet of their journey plan,
  * reviewed by supervisors. Mirrors `gudang-be/internal/visit`.
@@ -151,6 +153,36 @@ export interface VisitDetail {
   stockCheck: VisitStockCheckGroup[]
   /** Cash collected on open invoices during the visit. */
   collections: VisitCollection[]
+  /** Sales orders taken during the visit, oldest first. */
+  orders?: VisitOrder[]
+  /** Why the outlet didn't order; null when it did or nothing was said. */
+  noOrder?: VisitNoOrder | null
+  /** Why each must-sell product wasn't sold, by product code. */
+  mslReasons?: VisitMslReason[]
+}
+
+export interface VisitOrder {
+  id: number
+  no: string
+  status: SalesOrderStatus
+  /** Decimal string. */
+  totalAmount: string
+}
+
+export interface VisitNoOrder {
+  reasonCode: string
+  reasonName: string
+  note?: string | null
+  at: string
+}
+
+export interface VisitMslReason {
+  productId: number
+  productCode: string
+  productName: string
+  reasonCode: string
+  reasonName: string
+  note?: string | null
 }
 
 export interface VisitCollection {

@@ -5025,6 +5025,14 @@ export default {
       closedBy: 'Closed by',
       closeNote: 'Close note',
       source: 'Source',
+      order: {
+        title: 'Order',
+        no: 'SO no.',
+        status: 'Status',
+        total: 'Total',
+        noOrder: 'No order',
+        mslNotSold: 'Must-sell items not sold',
+      },
     },
     days: {
       status: { open: 'Open', closed: 'Closed', closed_by_supervisor: 'Closed by supervisor' },

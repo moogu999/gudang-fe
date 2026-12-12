@@ -248,6 +248,94 @@
           </tfoot>
         </table>
       </template>
+
+      <!-- Order: the sales orders taken, or why the outlet didn't order -->
+      <h3 class="mt-6 mb-2 font-semibold">{{ t('visits.drawer.order.title') }}</h3>
+      <table v-if="orders.length" class="w-full text-sm" data-testid="drawer-orders">
+        <thead>
+          <tr class="text-left text-stone-500">
+            <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.order.no') }}</th>
+            <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.order.status') }}</th>
+            <th class="py-1 text-right font-normal">{{ t('visits.drawer.order.total') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="o in orders"
+            :key="o.id"
+            class="border-t border-stone-100"
+            data-testid="order-row"
+          >
+            <td class="py-1 pr-2">
+              <RouterLink
+                v-if="canReadOrders"
+                :to="{ name: 'SalesOrderDetail', params: { id: o.id } }"
+                class="font-medium text-(--p-primary-color) hover:underline"
+                data-testid="order-link"
+                >{{ o.no }}</RouterLink
+              >
+              <span v-else>{{ o.no }}</span>
+            </td>
+            <td class="py-1 pr-2">
+              <Tag
+                :severity="orderStatusSeverity(o.status)"
+                :value="t(`salesOrders.status.${o.status}`)"
+              />
+            </td>
+            <td class="py-1 text-right">{{ moneyText(o.totalAmount) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div
+        v-else-if="detail.noOrder"
+        class="rounded-md bg-stone-100 p-3 text-sm"
+        data-testid="drawer-no-order"
+      >
+        <p class="font-medium">{{ t('visits.drawer.order.noOrder') }}</p>
+        <p>{{ detail.noOrder.reasonCode }} · {{ detail.noOrder.reasonName }}</p>
+        <p
+          v-if="detail.noOrder.note"
+          class="break-words whitespace-pre-wrap text-stone-600"
+          data-testid="drawer-no-order-note"
+        >
+          {{ detail.noOrder.note }}
+        </p>
+        <p class="text-xs text-stone-500">{{ formatDateTime(detail.noOrder.at) }} WIB</p>
+      </div>
+      <p v-else class="text-sm text-stone-500" data-testid="drawer-order-empty">—</p>
+
+      <template v-if="mslReasons.length">
+        <p class="mt-4 mb-1 text-sm font-medium">{{ t('visits.drawer.order.mslNotSold') }}</p>
+        <table class="w-full text-sm" data-testid="drawer-msl-reasons">
+          <thead>
+            <tr class="text-left text-stone-500">
+              <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.product') }}</th>
+              <th class="py-1 font-normal">{{ t('visits.drawer.reason') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="m in mslReasons"
+              :key="m.productId"
+              class="border-t border-stone-100"
+              data-testid="msl-reason-row"
+            >
+              <td class="py-1 pr-2">
+                <span class="block">{{ m.productName }}</span>
+                <span class="text-xs text-stone-500">{{ m.productCode }}</span>
+              </td>
+              <td class="py-1">
+                <span class="block">{{ m.reasonCode }} · {{ m.reasonName }}</span>
+                <span
+                  v-if="m.note"
+                  class="block text-xs break-words whitespace-pre-wrap text-stone-500"
+                  >{{ m.note }}</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </template>
 
     <Dialog
@@ -303,6 +391,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import dayjs from 'dayjs'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -326,6 +415,7 @@ import {
   distanceText,
   formatDateTime,
   moneyText,
+  orderStatusSeverity,
   qtyText,
   statusSeverity,
   sumAmounts,
@@ -415,6 +505,9 @@ const collectionTotal = computed(() =>
   sumAmounts((detail.value?.collections ?? []).map((c) => c.amount)),
 )
 
+const orders = computed(() => detail.value?.orders ?? [])
+const mslReasons = computed(() => detail.value?.mslReasons ?? [])
+
 async function load() {
   detail.value = await VisitService.get(props.visitId)
 }
@@ -436,6 +529,7 @@ onMounted(async () => {
 
 const authStore = useAuthStore()
 const canClose = computed(() => authStore.hasPermission(PERMISSIONS.VISIT_CLOSE))
+const canReadOrders = computed(() => authStore.hasPermission(PERMISSIONS.SALES_ORDER_READ))
 const closeDialogVisible = ref(false)
 const closeNote = ref('')
 const closeNoteError = ref(false)

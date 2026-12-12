@@ -5031,6 +5031,14 @@ export default {
       closedBy: 'Ditutup oleh',
       closeNote: 'Catatan penutupan',
       source: 'Sumber',
+      order: {
+        title: 'Order',
+        no: 'No. SO',
+        status: 'Status',
+        total: 'Total',
+        noOrder: 'Tidak order',
+        mslNotSold: 'MSL tidak terjual',
+      },
     },
     days: {
       status: { open: 'Terbuka', closed: 'Ditutup', closed_by_supervisor: 'Ditutup supervisor' },

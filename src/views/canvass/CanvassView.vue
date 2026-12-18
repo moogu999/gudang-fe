@@ -49,9 +49,10 @@ import Tab from 'primevue/tab'
 import ResponsiveButton from '@/components/button/ResponsiveButton.vue'
 import CanvassLoadingsTab from '@/views/canvass-loadings/CanvassLoadingsTab.vue'
 import CanvassUnloadingsTab from '@/views/canvass-unloadings/CanvassUnloadingsTab.vue'
+import CanvassSalesTab from '@/views/canvass-sales/CanvassSalesTab.vue'
 import { usePermissions } from '@/composables'
 
-type CanvassTab = 'loadings' | 'unloadings'
+type CanvassTab = 'loadings' | 'unloadings' | 'sales'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -60,16 +61,20 @@ const router = useRouter()
 const { canRead: canReadLoading, canWrite: canWriteLoading } = usePermissions('/canvass-loadings')
 const { canRead: canReadUnloading, canWrite: canWriteUnloading } =
   usePermissions('/canvass-unloadings')
+const { canRead: canReadSale } = usePermissions('/canvass-sales')
 
 const COMPONENTS: Record<CanvassTab, Component> = {
   loadings: CanvassLoadingsTab,
   unloadings: CanvassUnloadingsTab,
+  sales: CanvassSalesTab,
 }
 
 const tabs = computed(() => {
   const list: { value: CanvassTab; label: string }[] = []
   if (canReadLoading.value) list.push({ value: 'loadings', label: t('canvass.tabs.loadings') })
-  if (canReadUnloading.value) list.push({ value: 'unloadings', label: t('canvass.tabs.unloadings') })
+  if (canReadUnloading.value)
+    list.push({ value: 'unloadings', label: t('canvass.tabs.unloadings') })
+  if (canReadSale.value) list.push({ value: 'sales', label: t('canvass.tabs.sales') })
   return list
 })
 

@@ -137,6 +137,7 @@ export default {
     canvass: 'Kanvas',
     canvassLoadings: 'Muat Kanvas',
     canvassUnloadings: 'Bongkar Kanvas',
+    canvassSales: 'Penjualan Kanvas',
     cashDeposits: 'Setoran Kas',
     cashDepositConfigs: 'Konfigurasi Setoran Kas',
     deviceBindingConfigs: 'Konfigurasi Device Binding',
@@ -3742,6 +3743,7 @@ export default {
     tabs: {
       loadings: 'Muat',
       unloadings: 'Bongkar',
+      sales: 'Penjualan',
     },
     fields: {
       product: 'Produk',
@@ -3775,6 +3777,11 @@ export default {
       unloadingNotDraft: 'Hanya bongkar draf yang bisa diubah, diposting, atau dibatalkan.',
       destinationBranch: 'Gudang tujuan harus berada di cabang gudang mobil.',
       unloadingNoLines: 'Tidak ada stok di mobil untuk dibongkar.',
+      saleNotFound: 'Penjualan tidak ditemukan.',
+      saleBranchNotAllowed: 'Anda tidak ditugaskan di cabang penjualan ini.',
+      saleNotVoidable: 'Penjualan ini sudah tidak bisa dibatalkan.',
+      voidReasonRequired: 'Alasan wajib diisi.',
+      voidReasonTooLong: 'Alasan terlalu panjang.',
       shortageLine: '{product}: diminta {requested}, tersedia {available}',
       excessLine: '{product} ({stockType}): dikembalikan {returned}, di mobil {onHand}',
       andMore: '… dan {n} lainnya',
@@ -3942,6 +3949,66 @@ export default {
       noRequired: 'Nomor bongkar wajib diisi.',
     },
   },
+  canvassSales: {
+    viewSale: 'Penjualan Kanvas',
+    fields: {
+      no: 'No Nota',
+      soldAt: 'Waktu Jual',
+      customer: 'Pelanggan',
+      payment: 'Pembayaran',
+      salesOrder: 'Sales Order',
+      visit: 'Kunjungan',
+      dueDate: 'Jatuh Tempo',
+      price: 'Harga',
+      discount: 'Diskon',
+      amount: 'Nilai',
+      subtotal: 'Subtotal',
+      taxBase: 'DPP',
+      tax: 'Pajak',
+      taxAtRate: 'Pajak ({rate}%)',
+      total: 'Total',
+      cashReceived: 'Tunai Diterima',
+      change: 'Kembalian',
+    },
+    labels: {
+      bonus: 'Bonus',
+      headerDiscounts: 'Diskon pesanan',
+      termDays: 'Tempo {n} hari',
+      viewVisit: 'Lihat kunjungan',
+    },
+    status: {
+      posted: 'Terposting',
+      voided: 'Dibatalkan',
+    },
+    payment: {
+      cash: 'Tunai',
+      credit: 'Kredit',
+    },
+    filters: {
+      allStatuses: 'Semua status',
+      allPayments: 'Semua pembayaran',
+      dateRange: 'Tanggal jual',
+      allSalesmen: 'Semua salesman',
+    },
+    void: {
+      action: 'Batalkan Nota',
+      title: 'Batalkan penjualan',
+      message:
+        'Batalkan nota {no} untuk {customer}? Stok kembali ke mobil dan faktur dibatalkan. Tindakan ini tidak bisa diurungkan.',
+      reason: 'Alasan',
+      reasonPlaceholder: 'Alasan penjualan dibatalkan',
+      success: 'Penjualan dibatalkan.',
+      voidedBy: 'Dibatalkan oleh {name} pada {at} WIB',
+    },
+    voidBlocked: {
+      already_voided: 'Penjualan ini sudah dibatalkan.',
+      deposited: 'Penjualan ini tidak bisa dibatalkan: uangnya sudah masuk setoran kas.',
+      collected: 'Penjualan ini tidak bisa dibatalkan: salesman sudah menagihnya.',
+      settled:
+        'Penjualan ini tidak bisa dibatalkan: fakturnya sudah dilunasi, penuh atau sebagian.',
+      returned: 'Penjualan ini tidak bisa dibatalkan: barangnya sudah diretur.',
+    },
+  },
   cashDeposits: {
     title: 'Setoran Kas',
     addCashDeposit: 'Tambah Setoran Kas',
@@ -3984,7 +4051,7 @@ export default {
       mode: {
         driver: 'Driver — invoice tunai',
         collector: 'Kolektor — piutang',
-        visit_collection: 'Salesman — tagihan kunjungan',
+        visit_collection: 'Tagihan kunjungan dan penjualan kanvas',
         adhoc: 'Hanya ad-hoc',
       },
       search: 'Cari nomor invoice atau pelanggan',
@@ -4000,11 +4067,12 @@ export default {
         partial: 'Sebagian',
       },
       empty: 'Tidak ada invoice yang dapat disetor.',
-      emptyVisit: 'Tidak ada tagihan kunjungan yang menunggu disetor.',
+      emptyVisit: 'Tidak ada tagihan kunjungan atau penjualan tunai kanvas yang menunggu disetor.',
       visitCollectionHint:
-        'Uang tunai yang ditagih salesman pada kunjungan yang sudah selesai sampai tanggal setoran. Setiap nominal mengikuti jumlah yang ditagih.',
+        'Uang tunai yang diterima salesman pada kunjungan yang sudah selesai sampai tanggal setoran: tagihan dan penjualan tunai kanvas. Setiap nominal mengikuti jumlah yang diterima.',
       visitDate: 'Tanggal kunjungan',
       collected: 'Ditagih',
+      canvass: 'Kanvas',
       selectedSummary: '{count} invoice dipilih',
       selectedTotal: 'Total',
     },
@@ -4069,8 +4137,11 @@ export default {
       visitCollectionNotDepositable:
         'Tagihan kunjungan yang dipilih tidak bisa disetor di sini: milik salesman lain, kunjungannya masih berjalan, atau tanggalnya setelah tanggal setoran.',
       visitCollectionAmountMismatch: 'Tagihan kunjungan harus disetor sebesar jumlah yang ditagih.',
-      visitCollectionLinesNotAllowed: 'Hanya setoran Salesman yang menerima tagihan kunjungan.',
+      visitCollectionLinesNotAllowed:
+        'Hanya setoran Salesman atau Canvass yang menerima tagihan kunjungan.',
       visitCollectionDuplicateLine: 'Tagihan kunjungan yang sama ada dua kali di setoran.',
+      visitCollectionGone:
+        'Tagihan kunjungan yang dipilih sudah tidak ada, misalnya karena penjualan kanvasnya dibatalkan. Daftar sudah dimuat ulang.',
     },
   },
   bankSettlements: {
@@ -5025,6 +5096,7 @@ export default {
       invoice: 'Faktur',
       collectedAmount: 'Ditagih',
       collectionTotal: 'Total',
+      cashSale: 'Penjualan tunai',
       yes: 'Ya',
       no: 'Tidak',
       closedAt: 'Ditutup',
@@ -5038,6 +5110,10 @@ export default {
         total: 'Total',
         noOrder: 'Tidak order',
         mslNotSold: 'MSL tidak terjual',
+        salesTitle: 'Penjualan',
+        notaNo: 'No. nota',
+        payment: 'Pembayaran',
+        vanOut: 'Habis di mobil',
       },
     },
     days: {
@@ -6783,6 +6859,9 @@ export default {
       applied: 'Diterapkan',
       cancelled: 'Dibatalkan',
     },
+    labels: {
+      canvass: 'Kanvas',
+    },
     messages: {
       notFound: 'Faktur tidak ditemukan.',
     },
@@ -7090,6 +7169,8 @@ export default {
       transfer_in: 'Transfer Masuk',
       transfer_out_direct: 'Bongkar Keluar',
       transfer_in_direct: 'Bongkar Masuk',
+      canvass_sale: 'Penjualan Kanvas',
+      canvass_sale_void: 'Pembatalan Penjualan Kanvas',
     },
     stockTypes: {
       good: 'Baik',

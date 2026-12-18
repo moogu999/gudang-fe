@@ -29,10 +29,19 @@
           <Column :header="t('invoices.fields.doNo')">
             <template #body="{ data }">
               <RouterLink
+                v-if="data.deliveryOrderId"
                 :to="{ name: 'DeliveryOrderDetail', params: { id: data.deliveryOrderId } }"
                 class="text-primary font-medium hover:underline"
                 >{{ data.deliveryOrderNo }}</RouterLink
               >
+              <!-- Sold from a van: invoiced at the outlet, without a delivery order. -->
+              <Tag
+                v-else
+                class="w-fit"
+                severity="info"
+                :value="t('invoices.labels.canvass')"
+                data-testid="canvass-tag"
+              />
             </template>
           </Column>
           <Column :header="t('invoices.fields.customer')">

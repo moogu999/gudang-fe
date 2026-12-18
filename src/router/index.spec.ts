@@ -21,7 +21,7 @@ const ALLOWED_WITHOUT_PERMISSION = new Set<string>([
   // rather than a single static meta.requiredPermission — same shape as /configs
   // self-gating its tabs.
   '/giro',
-  // Self-gates via beforeEnter (CANVASS_LOADING_READ || CANVASS_UNLOADING_READ), like /giro.
+  // Self-gates via beforeEnter (any of the three canvass READ permissions), like /giro.
   '/canvass',
   '/:notFound(.*)',
 ])

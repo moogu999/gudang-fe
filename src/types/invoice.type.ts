@@ -18,8 +18,9 @@ export interface InvoiceListItem {
   id: number
   no: string
   status: InvoiceStatus
-  deliveryOrderId: number
-  deliveryOrderNo: string
+  /** Absent on a canvass invoice, which has no delivery order. */
+  deliveryOrderId?: number | null
+  deliveryOrderNo?: string | null
   salesOrderHeaderId: number
   soNo: string
   customerName?: string

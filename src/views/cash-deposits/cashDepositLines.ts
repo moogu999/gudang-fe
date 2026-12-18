@@ -8,7 +8,7 @@ export interface PickedInvoiceLine {
   /** What is still depositable on this invoice — the clamp for `amount`. */
   remainingAmount: number
   amount: number
-  /** Set on a Salesman's visit-collection line; its amount is fixed to what was collected. */
+  /** Set on a Salesman or Canvass visit-collection line; its amount is fixed to what was collected. */
   visitCollectionId?: number
   /** 'YYYY-MM-DD', visit-collection lines only. */
   visitDate?: string

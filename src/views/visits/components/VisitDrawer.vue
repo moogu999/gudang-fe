@@ -231,6 +231,13 @@
             >
               <td class="py-1 pr-2">
                 <span class="block">{{ c.invoiceNo }}</span>
+                <Tag
+                  v-if="c.source === 'cash_sale'"
+                  class="mr-1 text-xs"
+                  severity="info"
+                  :value="t('visits.drawer.cashSale')"
+                  data-testid="cash-sale-tag"
+                />
                 <span class="text-xs text-stone-500">{{
                   dayjs(c.invoiceDate).format(DateFormat.DATE)
                 }}</span>
@@ -249,13 +256,19 @@
         </table>
       </template>
 
-      <!-- Order: the sales orders taken, or why the outlet didn't order -->
-      <h3 class="mt-6 mb-2 font-semibold">{{ t('visits.drawer.order.title') }}</h3>
+      <!-- Order: the sales orders taken or the canvass notas issued, or why the outlet didn't order -->
+      <h3 class="mt-6 mb-2 font-semibold">
+        {{ isCanvass ? t('visits.drawer.order.salesTitle') : t('visits.drawer.order.title') }}
+      </h3>
       <table v-if="orders.length" class="w-full text-sm" data-testid="drawer-orders">
         <thead>
           <tr class="text-left text-stone-500">
-            <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.order.no') }}</th>
-            <th class="py-1 pr-2 font-normal">{{ t('visits.drawer.order.status') }}</th>
+            <th class="py-1 pr-2 font-normal">
+              {{ isCanvass ? t('visits.drawer.order.notaNo') : t('visits.drawer.order.no') }}
+            </th>
+            <th class="py-1 pr-2 font-normal">
+              {{ isCanvass ? t('visits.drawer.order.payment') : t('visits.drawer.order.status') }}
+            </th>
             <th class="py-1 text-right font-normal">{{ t('visits.drawer.order.total') }}</th>
           </tr>
         </thead>
@@ -267,8 +280,18 @@
             data-testid="order-row"
           >
             <td class="py-1 pr-2">
+              <template v-if="o.canvassSale">
+                <RouterLink
+                  v-if="canReadSales"
+                  :to="{ name: 'CanvassSaleDetail', params: { id: o.canvassSale.id } }"
+                  class="font-medium text-(--p-primary-color) hover:underline"
+                  data-testid="sale-link"
+                  >{{ o.canvassSale.no }}</RouterLink
+                >
+                <span v-else>{{ o.canvassSale.no }}</span>
+              </template>
               <RouterLink
-                v-if="canReadOrders"
+                v-else-if="canReadOrders"
                 :to="{ name: 'SalesOrderDetail', params: { id: o.id } }"
                 class="font-medium text-(--p-primary-color) hover:underline"
                 data-testid="order-link"
@@ -276,13 +299,31 @@
               >
               <span v-else>{{ o.no }}</span>
             </td>
-            <td class="py-1 pr-2">
+            <td v-if="o.canvassSale" class="py-1 pr-2">
+              <div class="flex flex-wrap gap-1">
+                <Tag
+                  :severity="paymentMethodSeverity(o.canvassSale.paymentMethod)"
+                  :value="t(`canvassSales.payment.${o.canvassSale.paymentMethod}`)"
+                />
+                <Tag
+                  v-if="o.canvassSale.status === 'voided'"
+                  :severity="saleStatusSeverity(o.canvassSale.status)"
+                  :value="t(`canvassSales.status.${o.canvassSale.status}`)"
+                />
+              </div>
+            </td>
+            <td v-else class="py-1 pr-2">
               <Tag
                 :severity="orderStatusSeverity(o.status)"
                 :value="t(`salesOrders.status.${o.status}`)"
               />
             </td>
-            <td class="py-1 text-right">{{ moneyText(o.totalAmount) }}</td>
+            <td
+              class="py-1 text-right"
+              :class="{ 'text-stone-400 line-through': o.canvassSale?.status === 'voided' }"
+            >
+              {{ moneyText(o.totalAmount) }}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -325,7 +366,10 @@
                 <span class="text-xs text-stone-500">{{ m.productCode }}</span>
               </td>
               <td class="py-1">
-                <span class="block">{{ m.reasonCode }} · {{ m.reasonName }}</span>
+                <span v-if="m.vanOut" class="block" data-testid="msl-van-out">{{
+                  t('visits.drawer.order.vanOut')
+                }}</span>
+                <span v-else class="block">{{ m.reasonCode }} · {{ m.reasonName }}</span>
                 <span
                   v-if="m.note"
                   class="block text-xs break-words whitespace-pre-wrap text-stone-500"
@@ -411,6 +455,7 @@ import { useAuthStore } from '@/stores'
 import { buildFileUrl } from '@/utils/fileUrl'
 import type { VisitDetail } from '@/types/visit.type'
 import DateFormat from '@/constants/dateFormat'
+import { paymentMethodSeverity, saleStatusSeverity } from '@/utils/canvassHelpers'
 import {
   distanceText,
   formatDateTime,
@@ -505,6 +550,7 @@ const collectionTotal = computed(() =>
   sumAmounts((detail.value?.collections ?? []).map((c) => c.amount)),
 )
 
+const isCanvass = computed(() => record.value.mode === 'canvass')
 const orders = computed(() => detail.value?.orders ?? [])
 const mslReasons = computed(() => detail.value?.mslReasons ?? [])
 
@@ -530,6 +576,7 @@ onMounted(async () => {
 const authStore = useAuthStore()
 const canClose = computed(() => authStore.hasPermission(PERMISSIONS.VISIT_CLOSE))
 const canReadOrders = computed(() => authStore.hasPermission(PERMISSIONS.SALES_ORDER_READ))
+const canReadSales = computed(() => authStore.hasPermission(PERMISSIONS.CANVASS_SALE_READ))
 const closeDialogVisible = ref(false)
 const closeNote = ref('')
 const closeNoteError = ref(false)

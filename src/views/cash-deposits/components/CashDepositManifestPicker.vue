@@ -62,7 +62,16 @@
         <Column :header="t('cashDeposits.picker.invoiceNo')">
           <template #body="{ data }">
             <div class="font-medium">{{ data.invoiceNo }}</div>
-            <div class="text-xs text-stone-500">{{ data.deliveryOrderNo }}</div>
+            <div v-if="data.deliveryOrderNo" class="text-xs text-stone-500">
+              {{ data.deliveryOrderNo }}
+            </div>
+            <Tag
+              v-else
+              class="text-xs"
+              severity="info"
+              :value="t('cashDeposits.picker.canvass')"
+              data-testid="canvass-tag"
+            />
           </template>
         </Column>
         <Column v-if="!isVisitMode" :header="t('cashDeposits.picker.customer')">

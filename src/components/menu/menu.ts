@@ -183,7 +183,11 @@ const mainMenu: MenuSection[] = [
         label: 'Canvass',
         labelKey: 'navigation.canvass',
         route: '/canvass',
-        permissionsAny: [PERMISSIONS.CANVASS_LOADING_READ, PERMISSIONS.CANVASS_UNLOADING_READ],
+        permissionsAny: [
+          PERMISSIONS.CANVASS_LOADING_READ,
+          PERMISSIONS.CANVASS_UNLOADING_READ,
+          PERMISSIONS.CANVASS_SALE_READ,
+        ],
       },
       {
         label: 'Inventory Status',

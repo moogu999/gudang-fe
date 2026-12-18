@@ -20,6 +20,8 @@ export interface StockMovement {
     | 'transfer_in'
     | 'transfer_out_direct'
     | 'transfer_in_direct'
+    | 'canvass_sale'
+    | 'canvass_sale_void'
   onHandDelta: string
   reservedDelta: string
   inTransitDelta: string

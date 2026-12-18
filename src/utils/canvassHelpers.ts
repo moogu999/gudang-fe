@@ -1,6 +1,7 @@
 import type { PinnedUom } from '@/types'
 import type { CanvassLoadingLine, CanvassLoadingStatus } from '@/types/canvassLoading.type'
 import type { CanvassUnloadingStatus } from '@/types/canvassUnloading.type'
+import type { CanvassPaymentMethod, CanvassSaleStatus } from '@/types/canvassSale.type'
 import { decomposeBaseQty, pinnedToLevels } from '@/utils/uomHelper'
 
 /** Parses a decimal string from the API; an absent or malformed value reads as 0. */
@@ -79,4 +80,12 @@ export function unloadingStatusSeverity(
   if (status === 'posted') return 'success'
   if (status === 'cancelled') return 'warn'
   return 'secondary'
+}
+
+export function saleStatusSeverity(status: CanvassSaleStatus): 'success' | 'danger' {
+  return status === 'voided' ? 'danger' : 'success'
+}
+
+export function paymentMethodSeverity(method: CanvassPaymentMethod): 'info' | 'warn' {
+  return method === 'credit' ? 'warn' : 'info'
 }

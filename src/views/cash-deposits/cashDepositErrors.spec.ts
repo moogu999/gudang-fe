@@ -4,7 +4,7 @@ import enUS from '@/i18n/locales/en-US'
 import idID from '@/i18n/locales/id-ID'
 import {
   VISIT_COLLECTION_ERROR_CODES,
-  isAlreadyDeposited,
+  isStalePick,
   translateVisitCollectionError,
 } from './cashDepositErrors'
 
@@ -34,10 +34,9 @@ describe('translateVisitCollectionError', () => {
     expect(translateVisitCollectionError(plain, t)).toBe(plain)
   })
 
-  it('spots the already-deposited conflict', () => {
-    expect(isAlreadyDeposited(new ApiError('x', 409, 'VISIT_COLLECTION_ALREADY_DEPOSITED'))).toBe(
-      true,
-    )
-    expect(isAlreadyDeposited(new ApiError('x', 409, 'CASH_DEPOSIT_NO_DUPLICATE'))).toBe(false)
+  it('spots a collection deposited or voided meanwhile', () => {
+    expect(isStalePick(new ApiError('x', 409, 'VISIT_COLLECTION_ALREADY_DEPOSITED'))).toBe(true)
+    expect(isStalePick(new ApiError('x', 409, 'VISIT_COLLECTION_GONE'))).toBe(true)
+    expect(isStalePick(new ApiError('x', 409, 'CASH_DEPOSIT_NO_DUPLICATE'))).toBe(false)
   })
 })

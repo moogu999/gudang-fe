@@ -43,7 +43,8 @@ export interface CashDepositListRow {
 export interface ManifestCandidate {
   invoiceId: number
   invoiceNo: string
-  deliveryOrderNo: string
+  /** Absent on a canvass nota, which has no delivery order. */
+  deliveryOrderNo?: string | null
   customerId: number
   customerName: string
   invoiceDate: string
@@ -68,7 +69,7 @@ export interface ManifestCandidateResponse {
 export interface CashDepositLineRequest {
   lineType: CashDepositLineType
   invoiceId?: number | null
-  /** Salesman deposits: the visit collection an invoice line deposits. */
+  /** Salesman and Canvass deposits: the visit collection an invoice line deposits. */
   visitCollectionId?: number | null
   customerId?: number | null
   categoryId?: number | null

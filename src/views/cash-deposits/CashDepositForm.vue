@@ -214,7 +214,7 @@
 
     <Divider class="my-6" />
 
-    <!-- Manifest (driver / collector / salesman visit collections — the picker renders
+    <!-- Manifest (driver / collector / visit collections and canvass sales — the picker renders
          nothing in ad-hoc mode).
          Hidden in VIEW mode, where a read-only table of the saved lines takes its place. -->
     <div v-if="mode !== DialogMode.VIEW" class="mb-6">
@@ -372,7 +372,7 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import ApprovalTimeline from '@/components/approval/ApprovalTimeline.vue'
 import ApprovalActionBar from '@/components/approval/ApprovalActionBar.vue'
 import CashDepositManifestPicker from './components/CashDepositManifestPicker.vue'
-import { isAlreadyDeposited, translateVisitCollectionError } from './cashDepositErrors'
+import { isStalePick, translateVisitCollectionError } from './cashDepositErrors'
 import CashDepositAdhocTable from './components/CashDepositAdhocTable.vue'
 import CashDepositSummary from './components/CashDepositSummary.vue'
 import { round2, type AdhocRow, type PickedInvoiceLine } from './cashDepositLines'
@@ -726,8 +726,8 @@ async function doSubmit() {
         toastGroup,
       ),
     )
-    // Someone else deposited a picked collection meanwhile: drop the stale rows.
-    if (isAlreadyDeposited(e)) pickerRef.value?.reset()
+    // A picked collection was deposited or voided meanwhile: drop the stale rows.
+    if (isStalePick(e)) pickerRef.value?.reset()
     // The config can change between page load and submit — re-check so the
     // pre-flight message stays honest.
     if (chosenStatus.value === 'approved') await loadApprovalConfig()

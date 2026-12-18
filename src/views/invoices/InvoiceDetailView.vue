@@ -53,10 +53,19 @@
                 t('invoices.fields.doNo')
               }}</span>
               <RouterLink
+                v-if="detail.deliveryOrderId"
                 :to="{ name: 'DeliveryOrderDetail', params: { id: detail.deliveryOrderId } }"
                 class="text-primary font-medium hover:underline"
                 >{{ detail.deliveryOrderNo }}</RouterLink
               >
+              <!-- Sold from a van: invoiced at the outlet, without a delivery order. -->
+              <Tag
+                v-else
+                class="w-fit"
+                severity="info"
+                :value="t('invoices.labels.canvass')"
+                data-testid="canvass-tag"
+              />
             </div>
             <div class="flex flex-col gap-1">
               <span class="text-xs font-semibold text-stone-500 uppercase">{{

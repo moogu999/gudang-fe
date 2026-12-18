@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import { ApiError } from '@/types/api.type'
-import { canvassErrorItemLines, translateCanvassError } from './canvassErrors'
+import enUS from '@/i18n/locales/en-US'
+import idID from '@/i18n/locales/id-ID'
+import { CANVASS_VOID_BLOCKS } from '@/types/canvassSale.type'
+import {
+  CANVASS_ERROR_CODES,
+  canvassErrorItemLines,
+  canvassErrorKey,
+  translateCanvassError,
+} from './canvassErrors'
 
 const messages: Record<string, string> = {
   'canvass.errors.insufficientStock': 'Not enough stock.',
@@ -47,5 +55,34 @@ describe('canvass error details', () => {
   it('adds nothing when the error carries no items', () => {
     const e = new ApiError('x', 422, 'CANVASS_LOADING_INSUFFICIENT_STOCK')
     expect(canvassErrorItemLines(e, t)).toEqual([])
+  })
+})
+
+describe('canvass sale void errors', () => {
+  const refused = (reason?: string) =>
+    new ApiError('x', 409, 'CANVASS_SALE_NOT_VOIDABLE', reason ? { items: { reason } } : undefined)
+
+  it('says why the void was refused', () => {
+    expect((translateCanvassError(refused('deposited'), t) as Error).message).toBe(
+      'canvassSales.voidBlocked.deposited',
+    )
+  })
+
+  it('falls back to the general message without a known reason', () => {
+    for (const e of [refused(), refused('something_new')]) {
+      expect((translateCanvassError(e, t) as Error).message).toBe('canvass.errors.saleNotVoidable')
+    }
+  })
+})
+
+describe('canvass error messages', () => {
+  it('exist in both locales for every code and void block', () => {
+    const keys = CANVASS_ERROR_CODES.map((c) => canvassErrorKey(c)!.split('.').at(-1)!)
+    for (const locale of [enUS, idID]) {
+      for (const key of keys) expect(locale.canvass.errors, key).toHaveProperty(key)
+      for (const b of CANVASS_VOID_BLOCKS) {
+        expect(locale.canvassSales.voidBlocked, b).toHaveProperty(b)
+      }
+    }
   })
 })

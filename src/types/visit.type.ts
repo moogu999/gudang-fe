@@ -1,4 +1,5 @@
 import type { SalesOrderStatus } from './salesOrder.type'
+import type { CanvassPaymentMethod, CanvassSaleStatus } from './canvassSale.type'
 
 /**
  * Visits: what a salesman actually did at each outlet of their journey plan,
@@ -151,7 +152,7 @@ export interface VisitDetail {
   closedByName?: string | null
   selfieUrl?: string | null
   stockCheck: VisitStockCheckGroup[]
-  /** Cash collected on open invoices during the visit. */
+  /** Cash taken during the visit: open invoices collected, and canvass cash sales. */
   collections: VisitCollection[]
   /** Sales orders taken during the visit, oldest first. */
   orders?: VisitOrder[]
@@ -167,6 +168,13 @@ export interface VisitOrder {
   status: SalesOrderStatus
   /** Decimal string. */
   totalAmount: string
+  /** Set when the order is a sale from the van. A voided sale keeps its order at `applied`. */
+  canvassSale?: {
+    id: number
+    no: string
+    paymentMethod: CanvassPaymentMethod
+    status: CanvassSaleStatus
+  } | null
 }
 
 export interface VisitNoOrder {
@@ -180,8 +188,11 @@ export interface VisitMslReason {
   productId: number
   productCode: string
   productName: string
-  reasonCode: string
-  reasonName: string
+  /** Absent when `vanOut` is true. */
+  reasonCode?: string | null
+  reasonName?: string | null
+  /** The product was not in the van, so the outlet gave no reason. */
+  vanOut?: boolean
   note?: string | null
 }
 
@@ -193,6 +204,8 @@ export interface VisitCollection {
   invoiceDate: string
   /** Decimal string. */
   amount: string
+  /** `cash_sale`: the money of a canvass cash sale, not a Tagihan. */
+  source?: 'collection' | 'cash_sale'
 }
 
 export type VisitDayStatus = 'open' | 'closed' | 'closed_by_supervisor'

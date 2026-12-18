@@ -449,6 +449,9 @@ export const API_ENDPOINTS = {
   CANVASS_UNLOADING_POST: (id: number) => `/v1/canvass-unloadings/${id}/post`,
   CANVASS_UNLOADING_CANCEL: (id: number) => `/v1/canvass-unloadings/${id}/cancel`,
   CANVASS_UNLOADING_VAN_STOCK: '/v1/canvass-unloadings/van-stock',
+  CANVASS_SALES: '/v1/canvass-sales',
+  CANVASS_SALE_BY_ID: (id: number) => `/v1/canvass-sales/${id}`,
+  CANVASS_SALE_VOID: (id: number) => `/v1/canvass-sales/${id}/void`,
 
   // Goods Return Note endpoints
   GOODS_RETURN_NOTES: '/v1/goods-return-notes',

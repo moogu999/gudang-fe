@@ -337,5 +337,74 @@ describe('VisitDrawer', () => {
       expect(rows[0]!.text()).toContain('MSL-01 · Overstock')
       expect(rows[1]!.text()).toContain('Price too high')
     })
+
+    it('lists canvass notas with their payment method, a voided one marked', async () => {
+      permissions = [189]
+      const sale = (id: number, paymentMethod: 'cash' | 'credit', status: 'posted' | 'voided') => ({
+        id: id + 10,
+        no: `SO-${id}`,
+        status: 'applied' as const,
+        totalAmount: '1000',
+        canvassSale: { id, no: `CV-${id}`, paymentMethod, status },
+      })
+      const w = await mountDrawer(
+        detail(
+          { mode: 'canvass' },
+          { orders: [sale(1, 'cash', 'posted'), sale(2, 'credit', 'voided')] },
+        ),
+      )
+      const rows = w.findAll('[data-testid="order-row"]')
+      const link = rows[0]!.get('[data-testid="sale-link"]')
+      expect(link.attributes('data-to')).toBe('CanvassSaleDetail/1')
+      expect(link.text()).toBe('CV-1')
+      expect(rows[0]!.text()).toContain('canvassSales.payment.cash')
+      expect(rows[0]!.text()).not.toContain('salesOrders.status')
+      expect(rows[0]!.text()).not.toContain('canvassSales.status.voided')
+      expect(rows[1]!.text()).toContain('canvassSales.payment.credit')
+      expect(rows[1]!.text()).toContain('canvassSales.status.voided')
+      expect(w.text()).toContain('visits.drawer.order.notaNo')
+
+      permissions = []
+      const plain = await mountDrawer(
+        detail({ mode: 'canvass' }, { orders: [sale(1, 'cash', 'posted')] }),
+      )
+      expect(plain.find('[data-testid="sale-link"]').exists()).toBe(false)
+      expect(plain.text()).toContain('CV-1')
+    })
+
+    it('says a must-sell item was not in the van instead of a reason', async () => {
+      const w = await mountDrawer(
+        detail(
+          { mode: 'canvass' },
+          {
+            mslReasons: [
+              { productId: 1, productCode: 'P-01', productName: 'Teh Botol', vanOut: true },
+            ],
+          },
+        ),
+      )
+      const row = w.get('[data-testid="msl-reason-row"]')
+      expect(row.get('[data-testid="msl-van-out"]').text()).toBe('visits.drawer.order.vanOut')
+      expect(row.text()).not.toContain('undefined')
+      expect(row.text()).not.toContain('·')
+    })
+
+    it('tags the money of a cash sale among the collections', async () => {
+      const row = { invoiceDate: '2026-11-19', amount: '1000' }
+      const w = await mountDrawer(
+        detail(
+          { mode: 'canvass' },
+          {
+            collections: [
+              { ...row, id: 1, invoiceId: 1, invoiceNo: 'CV-1', source: 'cash_sale' },
+              { ...row, id: 2, invoiceId: 2, invoiceNo: 'CV-0', source: 'collection' },
+            ],
+          },
+        ),
+      )
+      const rows = w.findAll('[data-testid="collection-row"]')
+      expect(rows[0]!.find('[data-testid="cash-sale-tag"]').exists()).toBe(true)
+      expect(rows[1]!.find('[data-testid="cash-sale-tag"]').exists()).toBe(false)
+    })
   })
 })

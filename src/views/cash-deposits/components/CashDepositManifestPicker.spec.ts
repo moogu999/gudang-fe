@@ -299,4 +299,17 @@ describe('CashDepositManifestPicker', () => {
       })
     })
   })
+
+  it('tags a canvass nota, which has no delivery order', async () => {
+    const nota = { ...candidate(2, '250000'), deliveryOrderNo: undefined, visitCollectionId: 12 }
+    manifestCandidates.mockResolvedValue(
+      respond('visit_collection', [{ ...candidate(1, '1000'), visitCollectionId: 11 }, nota]),
+    )
+    const wrapper = mountPicker()
+    await flushPromises()
+    const rows = wrapper.findAll('.row')
+    expect(rows[0].text()).toContain('DO-1')
+    expect(rows[0].find('[data-testid="canvass-tag"]').exists()).toBe(false)
+    expect(rows[1].find('[data-testid="canvass-tag"]').exists()).toBe(true)
+  })
 })

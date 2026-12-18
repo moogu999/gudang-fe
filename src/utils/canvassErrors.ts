@@ -2,6 +2,7 @@ import type { ToastMessageOptions } from 'primevue'
 import ToastLife from '@/constants/toastLife'
 import { commonErrorToast } from '@/services/toast'
 import { ApiError } from '@/types/api.type'
+import { CANVASS_VOID_BLOCKS } from '@/types/canvassSale.type'
 import { toQty } from '@/utils/canvassHelpers'
 import { translateCustomerBranchError } from '@/utils/customerBranchErrors'
 
@@ -23,6 +24,11 @@ const ERRORS: Record<string, string> = {
   CANVASS_UNLOADING_DUPLICATE_NO: 'duplicateNo',
   CANVASS_UNLOADING_DESTINATION_BRANCH: 'destinationBranch',
   CANVASS_UNLOADING_NO_LINES: 'unloadingNoLines',
+  CANVASS_SALE_NOT_FOUND: 'saleNotFound',
+  CANVASS_SALE_BRANCH_NOT_ALLOWED: 'saleBranchNotAllowed',
+  CANVASS_SALE_NOT_VOIDABLE: 'saleNotVoidable',
+  CANVASS_SALE_VOID_REASON_REQUIRED: 'voidReasonRequired',
+  CANVASS_SALE_VOID_REASON_TOO_LONG: 'voidReasonTooLong',
 }
 
 /** The codes this module translates, for keeping the locale files complete. */
@@ -86,12 +92,20 @@ export function canvassErrorItemLines(e: unknown, t: Translate): string[] {
   return lines
 }
 
+/** The i18n key of why a void was refused, when the server said and this module knows it. */
+function voidBlockKey(e: unknown): string | undefined {
+  if (!(e instanceof ApiError) || e.code !== 'CANVASS_SALE_NOT_VOIDABLE') return undefined
+  const reason = (e.details?.items as { reason?: string } | undefined)?.reason
+  const known = CANVASS_VOID_BLOCKS.find((b) => b === reason)
+  return known && `canvassSales.voidBlocked.${known}`
+}
+
 /**
  * Swaps an API error's message for its translation when the code is a known one,
  * appending the offending products when the server named them.
  */
 export function translateCanvassError(e: unknown, t: Translate): unknown {
-  const key = canvassErrorKey(e instanceof ApiError ? e.code : undefined)
+  const key = voidBlockKey(e) ?? canvassErrorKey(e instanceof ApiError ? e.code : undefined)
   if (!key) return translateCustomerBranchError(e, t)
   return new Error([t(key), ...canvassErrorItemLines(e, t)].join('\n'))
 }

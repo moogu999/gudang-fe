@@ -1449,7 +1449,8 @@ const router = createRouter({
             const authStore = useAuthStore()
             const ok =
               authStore.hasPermission(PERMISSIONS.CANVASS_LOADING_READ) ||
-              authStore.hasPermission(PERMISSIONS.CANVASS_UNLOADING_READ)
+              authStore.hasPermission(PERMISSIONS.CANVASS_UNLOADING_READ) ||
+              authStore.hasPermission(PERMISSIONS.CANVASS_SALE_READ)
             return ok || { name: 'Home' }
           },
         },
@@ -1531,6 +1532,22 @@ const router = createRouter({
           meta: {
             requiredPermission: PERMISSIONS.CANVASS_UNLOADING_READ,
             titleKey: 'navigation.canvassUnloadings',
+            titleAction: 'view',
+          },
+        },
+        // No write permission: sales are made on the phone, and voiding has its own.
+        {
+          path: 'canvass-sales',
+          redirect: { path: '/canvass', query: { tab: 'sales' } },
+          meta: { requiredPermission: PERMISSIONS.CANVASS_SALE_READ },
+        },
+        {
+          path: 'canvass-sales/:id',
+          name: 'CanvassSaleDetail',
+          component: () => import('@/views/canvass-sales/CanvassSaleDetailView.vue'),
+          meta: {
+            requiredPermission: PERMISSIONS.CANVASS_SALE_READ,
+            titleKey: 'navigation.canvassSales',
             titleAction: 'view',
           },
         },

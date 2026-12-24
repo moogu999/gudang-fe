@@ -99,7 +99,7 @@ export class RoutesService {
 
   static async unroutedCustomers(
     branchId: number,
-    options: { search?: string; outletTypeId?: number; limit?: number; offset?: number } = {},
+    options: { search?: string; customerTypeId?: number; limit?: number; offset?: number } = {},
   ): Promise<Base<UnroutedCustomer>> {
     return ApiService.get<Base<UnroutedCustomer>>(
       withQuery(API_ENDPOINTS.ROUTES_UNROUTED_CUSTOMERS, toParams({ branchId, ...options })),
@@ -171,7 +171,7 @@ export class RoutesService {
 
   static async customerOptions(
     id: number,
-    options: { search?: string; outletTypeId?: number; limit?: number; offset?: number } = {},
+    options: { search?: string; customerTypeId?: number; limit?: number; offset?: number } = {},
   ): Promise<Base<RouteCustomerOption>> {
     return ApiService.get<Base<RouteCustomerOption>>(
       withQuery(API_ENDPOINTS.ROUTE_CUSTOMER_OPTIONS(id), toParams({ ...options })),

@@ -117,12 +117,12 @@ const isLoading = ref(false)
 
 // Local refs, not form state: a SelectButton doesn't repaint on programmatic writes.
 const branchId = ref<number | undefined>(undefined)
-const scopeLevel = ref<MslScopeLevel>(props.config?.scopeLevel ?? 'outlet_type')
+const scopeLevel = ref<MslScopeLevel>(props.config?.scopeLevel ?? 'customer_type')
 const reasonRequired = ref(props.config?.reasonRequired ?? true)
 const branchError = ref('')
 
 const levelOptions = computed(() => [
-  { label: t('mustSellListConfigs.levels.outlet_type'), value: 'outlet_type' as MslScopeLevel },
+  { label: t('mustSellListConfigs.levels.customer_type'), value: 'customer_type' as MslScopeLevel },
   { label: t('mustSellListConfigs.levels.channel'), value: 'channel' as MslScopeLevel },
   { label: t('mustSellListConfigs.levels.category'), value: 'category' as MslScopeLevel },
 ])

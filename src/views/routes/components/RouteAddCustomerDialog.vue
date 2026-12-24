@@ -19,8 +19,8 @@
         />
       </IconField>
       <Select
-        v-model="outletTypeId"
-        :options="outletTypes"
+        v-model="customerTypeId"
+        :options="customerTypes"
         option-label="name"
         option-value="id"
         :placeholder="t('routes.add.allTypes')"
@@ -31,7 +31,13 @@
       />
     </div>
 
-    <Message v-if="conflictText" severity="error" size="small" class="mb-3" data-testid="add-conflict">
+    <Message
+      v-if="conflictText"
+      severity="error"
+      size="small"
+      class="mb-3"
+      data-testid="add-conflict"
+    >
       {{ conflictText }}
     </Message>
 
@@ -64,7 +70,7 @@
       <Column field="code" :header="t('routes.add.columns.code')" class="font-mono" />
       <Column field="name" :header="t('routes.add.columns.name')" />
       <Column :header="t('routes.add.columns.customerType')">
-        <template #body="{ data }">{{ data.outletType ?? '—' }}</template>
+        <template #body="{ data }">{{ data.customerType ?? '—' }}</template>
       </Column>
       <Column header-style="width: 2.5rem">
         <template #body="{ data }">
@@ -77,7 +83,9 @@
       </Column>
       <Column :header="t('routes.add.columns.status')">
         <template #body="{ data }">
-          <span v-if="data.inThisRoute" class="text-stone-500">{{ t('routes.add.inThisRoute') }}</span>
+          <span v-if="data.inThisRoute" class="text-stone-500">{{
+            t('routes.add.inThisRoute')
+          }}</span>
           <div v-else-if="data.teamRoute" class="flex flex-col items-start gap-1">
             <span class="text-red-600" data-testid="team-route-block">
               {{
@@ -181,7 +189,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { useToast } from 'primevue/usetoast'
 import WeekdayChips from '@/components/calendar/WeekdayChips.vue'
-import { CustomerOutletTypesService, RoutesService } from '@/services'
+import { CustomerTypesService, RoutesService } from '@/services'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import type { Frequency, Route, RouteCustomerOption } from '@/types'
 import { routeErrorCode, teamRouteConflicts, translateRouteError } from '../routeErrors'
@@ -205,8 +213,8 @@ const page = ref(0)
 const loading = ref(false)
 const saving = ref(false)
 const search = ref('')
-const outletTypeId = ref<number | undefined>()
-const outletTypes = ref<{ id: number; name: string }[]>([])
+const customerTypeId = ref<number | undefined>()
+const customerTypes = ref<{ id: number; name: string }[]>([])
 const conflictText = ref('')
 
 // The selection survives paging, so customers can be picked across pages.
@@ -245,7 +253,7 @@ async function fetchPage(nextPage: number) {
   try {
     const res = await RoutesService.customerOptions(props.route.id, {
       search: search.value.trim() || undefined,
-      outletTypeId: outletTypeId.value,
+      customerTypeId: customerTypeId.value,
       limit: pageSize,
       offset: nextPage * pageSize,
     })
@@ -277,7 +285,10 @@ async function onAdd() {
       [...selected.value.keys()].map((customerId) => ({ customerId, pattern })),
     )
     toast.add(
-      commonSuccessToast(t('routes.messages.customersAdded', { n: selected.value.size }, selected.value.size), props.toastGroup),
+      commonSuccessToast(
+        t('routes.messages.customersAdded', { n: selected.value.size }, selected.value.size),
+        props.toastGroup,
+      ),
     )
     emit('added')
     emit('close')
@@ -305,8 +316,8 @@ async function onAdd() {
 onMounted(async () => {
   await fetchPage(0)
   try {
-    const res = await CustomerOutletTypesService.list('limit=100')
-    outletTypes.value = res.data.map((o) => ({ id: o.id, name: o.name }))
+    const res = await CustomerTypesService.list('limit=100')
+    customerTypes.value = res.data.map((o) => ({ id: o.id, name: o.name }))
   } catch {
     // Non-critical: the type filter just stays empty.
   }

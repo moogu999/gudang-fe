@@ -41,7 +41,7 @@ export const MAX_PHOTOS = 5
 export const MAX_STOCK_PRODUCTS = 200
 
 /** The customer-category master a scope level reads its values from. */
-export const SCOPE_LEVELS: SurveyScopeLevel[] = ['outlet_type', 'channel', 'category']
+export const SCOPE_LEVELS: SurveyScopeLevel[] = ['customer_type', 'channel', 'category']
 
 /** i18n key of a level: the customer fields already carry the house wording. */
 export function scopeLevelLabelKey(level: SurveyScopeLevel): string {

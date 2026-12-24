@@ -1,4 +1,4 @@
-export type MslScopeLevel = 'outlet_type' | 'channel' | 'category'
+export type MslScopeLevel = 'customer_type' | 'channel' | 'category'
 export type MslStatus = 'draft' | 'published'
 export type MslDisplayStatus = 'draft' | 'scheduled' | 'active' | 'ended'
 export type MslStatusFilter = 'current' | MslDisplayStatus | 'all'
@@ -194,7 +194,7 @@ export interface MslCustomer {
   id: number
   code: string
   name: string
-  outletType?: string
+  customerType?: string
   channel?: string
   category?: string
 }

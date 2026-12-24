@@ -39,15 +39,18 @@ const options: RouteCustomerOption[] = [
     isActive: true,
     inThisRoute: false,
     teamRoute: null,
-    otherTeamRoutes: [{ routeCode: 'RT-011', teamCode: 'TM-008', holderName: 'Melisa', daysMask: 1 }],
+    otherTeamRoutes: [
+      { routeCode: 'RT-011', teamCode: 'TM-008', holderName: 'Melisa', daysMask: 1 },
+    ],
   },
 ]
 vi.mock('@/services', () => ({
   RoutesService: {
-    customerOptions: () => Promise.resolve({ data: options, meta: { total: 3, limit: 10, offset: 0 } }),
+    customerOptions: () =>
+      Promise.resolve({ data: options, meta: { total: 3, limit: 10, offset: 0 } }),
     addCustomers: (...args: unknown[]) => addCustomers(...(args as [])),
   },
-  CustomerOutletTypesService: { list: () => Promise.resolve({ data: [] }) },
+  CustomerTypesService: { list: () => Promise.resolve({ data: [] }) },
 }))
 
 const route = { id: 4, code: 'RT-001', visitDays: 0 } as Route
@@ -115,12 +118,19 @@ describe('RouteAddCustomerDialog', () => {
     expect(addCustomers).toHaveBeenCalledTimes(1)
     const [id, customers] = addCustomers.mock.calls[0] as unknown as [
       number,
-      { customerId: number; pattern: { patternType: string; daysMask: number; frequency: string } }[],
+      {
+        customerId: number
+        pattern: { patternType: string; daysMask: number; frequency: string }
+      }[],
     ]
     expect(id).toBe(4)
     expect(customers).toHaveLength(1)
     expect(customers[0].customerId).toBe(1)
-    expect(customers[0].pattern).toMatchObject({ patternType: 'cycle', daysMask: 1, frequency: 'F4' })
+    expect(customers[0].pattern).toMatchObject({
+      patternType: 'cycle',
+      daysMask: 1,
+      frequency: 'F4',
+    })
     expect(wrapper.emitted('added')).toHaveLength(1)
   })
 })

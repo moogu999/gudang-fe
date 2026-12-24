@@ -10,7 +10,7 @@ vi.mock('primevue/usetoast', () => ({ useToast: () => ({ add: toastAdd }) }))
 const customerOptions = vi.fn()
 vi.mock('@/services', () => ({
   DisplayProgramsService: { customerOptions: (...a: unknown[]) => customerOptions(...a) },
-  CustomerOutletTypesService: { list: async () => ({ data: [], meta: { total: 0 } }) },
+  CustomerTypesService: { list: async () => ({ data: [], meta: { total: 0 } }) },
 }))
 
 import DisplayCustomerPickerDialog from './DisplayCustomerPickerDialog.vue'

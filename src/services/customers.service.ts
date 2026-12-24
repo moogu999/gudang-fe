@@ -7,7 +7,7 @@ import { labelFilterParam } from './labelFilter'
 
 /** The filters `/v1/customers` reads by name. */
 const toListQuery = createListQueryAdapter([
-  'outletTypeId',
+  'customerTypeId',
   'channelId',
   'categoryId',
   'areaId',

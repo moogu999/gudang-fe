@@ -149,7 +149,7 @@ export class DisplayProgramsService {
     const params = new URLSearchParams()
     if (query.programId) params.set('programId', String(query.programId))
     if (query.q) params.set('q', query.q)
-    if (query.outletTypeId) params.set('outletTypeId', String(query.outletTypeId))
+    if (query.customerTypeId) params.set('customerTypeId', String(query.customerTypeId))
     if (query.limit) params.set('limit', String(query.limit))
     if (query.offset) params.set('offset', String(query.offset))
     return ApiService.get<Base<DisplayCustomerRef>>(

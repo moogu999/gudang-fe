@@ -11,7 +11,7 @@ export interface JourneyPlanRow {
     code: string
     name: string
     address?: string | null
-    outletType?: string | null
+    customerType?: string | null
   }
   routeId?: number | null
   routeCode?: string | null

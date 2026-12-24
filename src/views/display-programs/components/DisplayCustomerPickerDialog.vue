@@ -19,8 +19,8 @@
         />
       </IconField>
       <Select
-        v-model="outletTypeId"
-        :options="outletTypes"
+        v-model="customerTypeId"
+        :options="customerTypes"
         option-label="name"
         option-value="id"
         :placeholder="t('displayPrograms.picker.allTypes')"
@@ -57,8 +57,8 @@
       <Column :header="t('displayPrograms.picker.columns.city')">
         <template #body="{ data }">{{ data.city ?? '—' }}</template>
       </Column>
-      <Column :header="t('displayPrograms.picker.columns.outletType')">
-        <template #body="{ data }">{{ data.outletType ?? '—' }}</template>
+      <Column :header="t('displayPrograms.picker.columns.customerType')">
+        <template #body="{ data }">{{ data.customerType ?? '—' }}</template>
       </Column>
       <template #empty>
         <div class="py-6 text-center text-stone-500">{{ t('table.noResults') }}</div>
@@ -143,7 +143,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { useToast } from 'primevue/usetoast'
-import { CustomerOutletTypesService, DisplayProgramsService } from '@/services'
+import { CustomerTypesService, DisplayProgramsService } from '@/services'
 import { GenericQueryBuilder } from '@/services/genericQueryBuilder'
 import { commonErrorToast } from '@/services/toast'
 import type { DisplayCustomerRef } from '@/types/displayProgram.type'
@@ -168,8 +168,8 @@ const toast = useToast()
 const pageSize = 10
 
 const search = ref('')
-const outletTypeId = ref<number | undefined>()
-const outletTypes = ref<{ id: number; name: string }[]>([])
+const customerTypeId = ref<number | undefined>()
+const customerTypes = ref<{ id: number; name: string }[]>([])
 
 const rows = ref<DisplayCustomerRef[]>([])
 const total = ref(0)
@@ -196,7 +196,7 @@ async function fetchPage(p: number) {
     const res = await DisplayProgramsService.customerOptions({
       programId: props.programId,
       q: search.value.trim() || undefined,
-      outletTypeId: outletTypeId.value,
+      customerTypeId: customerTypeId.value,
       limit: pageSize,
       offset: p * pageSize,
     })
@@ -242,7 +242,7 @@ function confirm() {
   })
 }
 
-watch(outletTypeId, () => fetchPage(0))
+watch(customerTypeId, () => fetchPage(0))
 
 onMounted(async () => {
   // nextTick: the program id arrives through props, so let them settle before the first read.
@@ -250,8 +250,8 @@ onMounted(async () => {
   fetchPage(0)
   try {
     const query = new GenericQueryBuilder().withPagination(1, 500).build()
-    const res = await CustomerOutletTypesService.list(query)
-    outletTypes.value = res.data.map((o) => ({ id: o.id, name: o.name }))
+    const res = await CustomerTypesService.list(query)
+    customerTypes.value = res.data.map((o) => ({ id: o.id, name: o.name }))
   } catch {
     // Non-critical: the type filter stays empty.
   }

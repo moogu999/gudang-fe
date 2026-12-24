@@ -7,7 +7,7 @@ export type RefLite = {
   name: string
 }
 
-export type CustomerOutletType = {
+export type CustomerType = {
   id: number
   code: string
   name: string
@@ -149,8 +149,8 @@ export type Customer = {
   branch?: { id: number; code: string; name: string }
   name: string
   ownerName?: string
-  outletTypeId?: number | null
-  outletType?: RefLite
+  customerTypeId?: number | null
+  customerType?: RefLite
   channelId?: number | null
   channel?: RefLite
   categoryId?: number | null
@@ -311,7 +311,7 @@ export type CreateCustomerV1Dto = {
   code?: string
   name: string
   ownerName?: string
-  outletTypeId?: number | null
+  customerTypeId?: number | null
   channelId?: number | null
   categoryId?: number | null
   currencyId?: number | null

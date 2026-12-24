@@ -194,7 +194,7 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import {
   CustomerCategoriesService,
   CustomerChannelsService,
-  CustomerOutletTypesService,
+  CustomerTypesService,
   MustSellListConfigService,
   MustSellListsService,
 } from '@/services'
@@ -301,8 +301,8 @@ async function loadScopeOptions(level: MslScopeLevel | undefined) {
   try {
     const query = new GenericQueryBuilder().withPagination(1, 500).build()
     const lister =
-      level === 'outlet_type'
-        ? CustomerOutletTypesService
+      level === 'customer_type'
+        ? CustomerTypesService
         : level === 'channel'
           ? CustomerChannelsService
           : CustomerCategoriesService

@@ -113,10 +113,10 @@
                   <InputText v-model="formData.ownerName" :disabled="disabled" class="w-full" />
                 </div>
 
-                <!-- Customer Type (outlet type entity) -->
+                <!-- Customer Type (customer type entity) -->
                 <div class="flex flex-col gap-2 md:flex-row md:items-start md:gap-4">
                   <label class="w-full text-sm font-semibold sm:text-base md:w-40">
-                    {{ t('customers.fields.outletType') }}
+                    {{ t('customers.fields.customerType') }}
                     <span v-if="!isDraftMode" class="ml-0.5 text-red-500">*</span>
                   </label>
                   <div class="flex w-full flex-col gap-1">
@@ -124,17 +124,17 @@
                       class="w-full"
                       option-label="name"
                       option-value="id"
-                      :fetch-fn="(q) => CustomerOutletTypesService.list(q)"
-                      :initial-option="initialOutletType"
-                      :model-value="formData.outletTypeId ?? null"
+                      :fetch-fn="(q) => CustomerTypesService.list(q)"
+                      :initial-option="initialCustomerType"
+                      :model-value="formData.customerTypeId ?? null"
                       :disabled="disabled"
-                      :placeholder="t('customers.labels.selectOutletType')"
+                      :placeholder="t('customers.labels.selectCustomerType')"
                       @update:model-value="
-                        formData.outletTypeId = typeof $event === 'number' ? $event : null
+                        formData.customerTypeId = typeof $event === 'number' ? $event : null
                       "
                     />
-                    <small v-if="errors.outletTypeId" class="text-red-500">{{
-                      errors.outletTypeId
+                    <small v-if="errors.customerTypeId" class="text-red-500">{{
+                      errors.customerTypeId
                     }}</small>
                   </div>
                 </div>
@@ -844,7 +844,7 @@ import {
   PaymentTermsService,
   CitiesService,
   CustomersService,
-  CustomerOutletTypesService,
+  CustomerTypesService,
   CustomerChannelsService,
   CustomerCategoriesService,
   ArOutstandingService,
@@ -942,7 +942,7 @@ const formData = reactive({
   code: '',
   name: '',
   ownerName: '',
-  outletTypeId: null as number | null,
+  customerTypeId: null as number | null,
   channelId: null as number | null,
   categoryId: null as number | null,
   isActive: true,
@@ -989,7 +989,7 @@ const formData = reactive({
 
 // ─── Initial options for InfiniteSelect ──────────────────────────────────────
 
-const initialOutletType = ref<{ id: number; name: string } | undefined>(undefined)
+const initialCustomerType = ref<{ id: number; name: string } | undefined>(undefined)
 const initialChannel = ref<{ id: number; name: string } | undefined>(undefined)
 const initialCategory = ref<{ id: number; name: string } | undefined>(undefined)
 const initialCurrency = ref<{ id: number; code: string } | undefined>(undefined)
@@ -1018,7 +1018,7 @@ watch(
     formData.code = c.code ?? ''
     formData.name = c.name ?? ''
     formData.ownerName = c.ownerName ?? ''
-    formData.outletTypeId = c.outletTypeId ?? null
+    formData.customerTypeId = c.customerTypeId ?? null
     formData.channelId = c.channelId ?? null
     formData.categoryId = c.categoryId ?? null
     formData.isActive = c.isActive ?? true
@@ -1059,7 +1059,8 @@ watch(
         : defaultOperatingHours()
 
     // Initial options
-    if (c.outletType) initialOutletType.value = { id: c.outletTypeId!, name: c.outletType.name }
+    if (c.customerType)
+      initialCustomerType.value = { id: c.customerTypeId!, name: c.customerType.name }
     if (c.channel) initialChannel.value = { id: c.channelId!, name: c.channel.name }
     if (c.category) initialCategory.value = { id: c.categoryId!, name: c.category.name }
     if (c.currency) initialCurrency.value = { id: c.currencyId!, code: c.currency.code }
@@ -1217,7 +1218,8 @@ function validateFull(): boolean {
   validateCoordinates()
   validateCreditLimit()
   if (!formData.name.trim()) errors.name = t('customers.validation.nameRequired')
-  if (!formData.outletTypeId) errors.outletTypeId = t('customers.validation.outletTypeRequired')
+  if (!formData.customerTypeId)
+    errors.customerTypeId = t('customers.validation.customerTypeRequired')
   if (!formData.channelId) errors.channelId = t('customers.validation.channelRequired')
   if (!formData.categoryId) errors.categoryId = t('customers.validation.categoryRequired')
   const hasPrimary = formData.addresses.some((a) => a.isPrimary)
@@ -1248,7 +1250,7 @@ function buildDto(isDraft: boolean): CreateCustomerV1Dto {
     code,
     name: formData.name,
     ownerName: formData.ownerName || undefined,
-    outletTypeId: formData.outletTypeId,
+    customerTypeId: formData.customerTypeId,
     channelId: formData.channelId,
     categoryId: formData.categoryId,
     isActive: formData.isActive,
@@ -1334,7 +1336,7 @@ const errorSection: Record<string, string> = {
   branchId: 'identity',
   code: 'identity',
   name: 'identity',
-  outletTypeId: 'identity',
+  customerTypeId: 'identity',
   channelId: 'identity',
   categoryId: 'identity',
   latitude: 'location',

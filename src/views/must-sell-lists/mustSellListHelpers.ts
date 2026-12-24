@@ -22,7 +22,7 @@ export function statusSeverity(status: MslDisplayStatus): MslTagSeverity {
 }
 
 /** The customer-category master a scope level reads its values from. */
-export const SCOPE_LEVELS: MslScopeLevel[] = ['outlet_type', 'channel', 'category']
+export const SCOPE_LEVELS: MslScopeLevel[] = ['customer_type', 'channel', 'category']
 
 /** i18n key of a level: the customer fields already carry the house wording. */
 export function scopeLevelLabelKey(level: MslScopeLevel): string {

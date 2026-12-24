@@ -128,7 +128,7 @@ export interface DisplayCustomerRef {
   code: string
   name: string
   city?: string
-  outletType?: string
+  customerType?: string
 }
 
 export interface DisplayParticipant {
@@ -153,7 +153,7 @@ export interface DisplayParticipantQuery {
 export interface DisplayCustomerOptionQuery {
   programId?: number
   q?: string
-  outletTypeId?: number
+  customerTypeId?: number
   limit?: number
   offset?: number
 }

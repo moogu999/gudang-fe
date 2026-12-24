@@ -117,12 +117,12 @@ const isLoading = ref(false)
 
 // Local refs, not form state: a SelectButton doesn't repaint on programmatic writes.
 const branchId = ref<number | undefined>(undefined)
-const scopeLevel = ref<SurveyScopeLevel>(props.config?.scopeLevel ?? 'outlet_type')
+const scopeLevel = ref<SurveyScopeLevel>(props.config?.scopeLevel ?? 'customer_type')
 const stockCheckQtyDefault = ref(props.config?.stockCheckQtyDefault ?? false)
 const branchError = ref('')
 
 const levelOptions = computed(() => [
-  { label: t('surveyConfigs.levels.outlet_type'), value: 'outlet_type' as SurveyScopeLevel },
+  { label: t('surveyConfigs.levels.customer_type'), value: 'customer_type' as SurveyScopeLevel },
   { label: t('surveyConfigs.levels.channel'), value: 'channel' as SurveyScopeLevel },
   { label: t('surveyConfigs.levels.category'), value: 'category' as SurveyScopeLevel },
 ])

@@ -1054,7 +1054,7 @@ export default {
       state: { open: 'Masih ikut', exited: 'Sudah keluar', all: 'Semua' },
       columns: {
         customer: 'Pelanggan',
-        outletType: 'Tipe pelanggan',
+        customerType: 'Tipe pelanggan',
         joined: 'Bergabung',
         rent: 'Sewa / bulan',
         status: 'Status',
@@ -1083,7 +1083,7 @@ export default {
       selected: '{n} dipilih',
       cap: 'Batas {n} per penambahan tercapai',
       add: 'Tambah {n}',
-      columns: { code: 'Kode', name: 'Nama', city: 'Kota', outletType: 'Tipe pelanggan' },
+      columns: { code: 'Kode', name: 'Nama', city: 'Kota', customerType: 'Tipe pelanggan' },
     },
     history: {
       empty: 'Belum ada perubahan',
@@ -1498,7 +1498,7 @@ export default {
       code: 'ID Pelanggan',
       name: 'Nama Pelanggan',
       ownerName: 'Nama Pemilik',
-      outletType: 'Tipe Pelanggan',
+      customerType: 'Tipe Pelanggan',
       channel: 'Channel',
       category: 'Kategori',
       currency: 'Mata Uang',
@@ -1562,7 +1562,7 @@ export default {
       selectDistrict: 'Pilih Kecamatan',
       selectSubDistrict: 'Pilih Kelurahan',
       selectCustomer: 'Pilih Pelanggan',
-      selectOutletType: 'Pilih Tipe Pelanggan',
+      selectCustomerType: 'Pilih Tipe Pelanggan',
       selectChannel: 'Pilih Channel',
       selectCategory: 'Pilih Kategori',
       selectVehicleAccess: 'Pilih Akses Kendaraan',
@@ -1602,7 +1602,7 @@ export default {
       branchRequired: 'Cabang wajib diisi',
       codeRequired: 'Kode wajib diisi.',
       nameRequired: 'Nama wajib diisi.',
-      outletTypeRequired: 'Tipe pelanggan wajib diisi.',
+      customerTypeRequired: 'Tipe pelanggan wajib diisi.',
       channelRequired: 'Channel wajib diisi.',
       categoryRequired: 'Kategori wajib diisi.',
       primaryAddressRequired: 'Minimal satu alamat utama wajib diisi.',
@@ -2825,7 +2825,8 @@ export default {
     nforceHint:
       'Karyawan Salesman dan Canvass dengan akses N-Force otomatis mendapat kode aktivasi dan muncul di Device Binding.',
     access: {
-      ncommandWillCreate: 'Akun web akan dibuat untuk {email} dan kata sandinya dikirim lewat email.',
+      ncommandWillCreate:
+        'Akun web akan dibuat untuk {email} dan kata sandinya dikirim lewat email.',
       ncommandNeedsEmail: 'Isi email untuk membuat akun web.',
       ncommandHasAccount: 'Sudah punya akun web. Atur peran di menu Pengguna.',
       ncommandNeedsUserWrite: 'Anda perlu izin mengelola pengguna.',
@@ -5538,7 +5539,7 @@ export default {
       updatedAt: 'Terakhir Diperbarui',
     },
     levels: {
-      outlet_type: 'Tipe Pelanggan',
+      customer_type: 'Tipe Pelanggan',
       channel: 'Channel',
       category: 'Kategori',
     },
@@ -5560,7 +5561,7 @@ export default {
     title: 'Survei',
     editTitle: 'Survei',
     levels: {
-      outlet_type: 'Tipe Pelanggan',
+      customer_type: 'Tipe Pelanggan',
       channel: 'Channel',
       category: 'Kategori',
     },
@@ -5961,7 +5962,7 @@ export default {
       updatedAt: 'Terakhir Diperbarui',
     },
     levels: {
-      outlet_type: 'Tipe Customer',
+      customer_type: 'Tipe Customer',
       channel: 'Channel',
       category: 'Kategori',
     },
@@ -5984,7 +5985,7 @@ export default {
     title: 'Must Sell List (MSL)',
     editTitle: 'Must Sell List (MSL)',
     levels: {
-      outlet_type: 'Tipe Customer',
+      customer_type: 'Tipe Customer',
       channel: 'Channel',
       category: 'Kategori',
     },
@@ -6122,7 +6123,7 @@ export default {
       columns: {
         code: 'Kode',
         name: 'Nama',
-        outletType: 'Tipe Customer',
+        customerType: 'Tipe Customer',
         channel: 'Channel',
         category: 'Kategori',
       },

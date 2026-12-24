@@ -47,7 +47,9 @@
                 {{ data.customer.name }}
               </a>
               <div class="text-xs text-stone-500">
-                {{ [data.customer.outletType, data.customer.address].filter(Boolean).join(' · ') }}
+                {{
+                  [data.customer.customerType, data.customer.address].filter(Boolean).join(' · ')
+                }}
               </div>
             </template>
           </Column>
@@ -63,10 +65,7 @@
           </Column>
           <Column :header="t('routes.customers.columns.pattern')">
             <template #body="{ data }">
-              <Tag
-                :value="patternTagText(data.label, t)"
-                :severity="severityOf(data.label)"
-              />
+              <Tag :value="patternTagText(data.label, t)" :severity="severityOf(data.label)" />
             </template>
           </Column>
           <Column v-if="canWrite" style="width: 6rem">
@@ -263,7 +262,10 @@ watch(
 // ---------------------------------------------------------------------------
 
 const usedBits = computed(() => {
-  const union = rows.value.reduce((mask, r) => (r.patternType === 'cycle' ? mask | (r.daysMask ?? 0) : mask), 0)
+  const union = rows.value.reduce(
+    (mask, r) => (r.patternType === 'cycle' ? mask | (r.daysMask ?? 0) : mask),
+    0,
+  )
   return maskBits(union)
 })
 
@@ -320,9 +322,7 @@ function severityOf(label: string) {
 function customSummary(row: RouteCustomer): string {
   const month = monthOf(todayIso())
   const next = addMonths(month, 1)
-  const days = row.customDates
-    .filter((d) => monthOf(d) === month)
-    .map((d) => Number(d.slice(8)))
+  const days = row.customDates.filter((d) => monthOf(d) === month).map((d) => Number(d.slice(8)))
   const parts: string[] = []
   parts.push(
     days.length > 0

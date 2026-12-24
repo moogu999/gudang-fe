@@ -53,8 +53,8 @@
           </div>
         </template>
       </Column>
-      <Column :header="t('displayPrograms.customers.columns.outletType')">
-        <template #body="{ data }">{{ data.customer.outletType ?? '—' }}</template>
+      <Column :header="t('displayPrograms.customers.columns.customerType')">
+        <template #body="{ data }">{{ data.customer.customerType ?? '—' }}</template>
       </Column>
       <Column :header="t('displayPrograms.customers.columns.joined')">
         <template #body="{ data }">{{ formatDate(data.joinDate, locale) }}</template>

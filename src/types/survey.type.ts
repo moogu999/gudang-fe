@@ -3,7 +3,7 @@ export type SurveyFrequency = 'once_per_period' | 'every_visit'
 export type SurveyStatus = 'draft' | 'published'
 export type SurveyDisplayStatus = 'draft' | 'scheduled' | 'active' | 'ended'
 export type SurveyStatusFilter = 'current' | SurveyDisplayStatus | 'all'
-export type SurveyScopeLevel = 'outlet_type' | 'channel' | 'category'
+export type SurveyScopeLevel = 'customer_type' | 'channel' | 'category'
 export type SurveyQuestionType =
   | 'text'
   | 'number'

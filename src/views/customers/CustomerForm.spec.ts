@@ -20,7 +20,7 @@ vi.mock('@/services', () => ({
   PaymentTermsService: { list: vi.fn() },
   CitiesService: { list: vi.fn() },
   CustomersService: { list: vi.fn() },
-  CustomerOutletTypesService: { list: vi.fn() },
+  CustomerTypesService: { list: vi.fn() },
   CustomerChannelsService: { list: vi.fn() },
   CustomerCategoriesService: { list: vi.fn() },
   ArOutstandingService: { creditExposure: (...args: unknown[]) => creditExposure(...args) },

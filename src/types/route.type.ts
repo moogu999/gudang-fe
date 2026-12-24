@@ -87,7 +87,7 @@ export interface UnroutedCustomer {
   code: string
   name: string
   address?: string | null
-  outletType?: string | null
+  customerType?: string | null
 }
 
 export interface CustomNextMonthItem {
@@ -158,7 +158,7 @@ export interface RouteCustomerRef {
   code: string
   name: string
   address?: string | null
-  outletType?: string | null
+  customerType?: string | null
   latitude?: string | null
   longitude?: string | null
   isActive: boolean

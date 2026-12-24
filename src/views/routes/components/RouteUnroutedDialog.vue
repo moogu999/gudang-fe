@@ -35,7 +35,7 @@
       <Column field="code" :header="t('routes.unrouted.columns.code')" class="font-mono" />
       <Column field="name" :header="t('routes.unrouted.columns.name')" />
       <Column :header="t('routes.unrouted.columns.customerType')">
-        <template #body="{ data }">{{ data.outletType ?? '—' }}</template>
+        <template #body="{ data }">{{ data.customerType ?? '—' }}</template>
       </Column>
       <Column :header="t('routes.unrouted.columns.address')">
         <template #body="{ data }">{{ data.address ?? '—' }}</template>

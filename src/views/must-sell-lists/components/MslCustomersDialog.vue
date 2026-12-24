@@ -39,8 +39,8 @@
     >
       <Column field="code" :header="t('mustSellLists.customers.columns.code')" class="font-mono" />
       <Column field="name" :header="t('mustSellLists.customers.columns.name')" />
-      <Column :header="t('mustSellLists.customers.columns.outletType')">
-        <template #body="{ data }">{{ data.outletType ?? '—' }}</template>
+      <Column :header="t('mustSellLists.customers.columns.customerType')">
+        <template #body="{ data }">{{ data.customerType ?? '—' }}</template>
       </Column>
       <Column :header="t('mustSellLists.customers.columns.channel')">
         <template #body="{ data }">{{ data.channel ?? '—' }}</template>

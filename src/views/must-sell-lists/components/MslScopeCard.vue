@@ -77,7 +77,7 @@ import ResponsiveCard from '@/components/card/ResponsiveCard.vue'
 import {
   CustomerCategoriesService,
   CustomerChannelsService,
-  CustomerOutletTypesService,
+  CustomerTypesService,
 } from '@/services'
 import { GenericQueryBuilder } from '@/services/genericQueryBuilder'
 import { commonErrorToast } from '@/services/toast'
@@ -110,7 +110,7 @@ const options = ref<MasterRow[]>([])
 const loading = ref(false)
 
 function listerFor(level: MslScopeLevel): (q: string) => Promise<Base<MasterRow>> {
-  if (level === 'outlet_type') return (q) => CustomerOutletTypesService.list(q)
+  if (level === 'customer_type') return (q) => CustomerTypesService.list(q)
   if (level === 'channel') return (q) => CustomerChannelsService.list(q)
   return (q) => CustomerCategoriesService.list(q)
 }

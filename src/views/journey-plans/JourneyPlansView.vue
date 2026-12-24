@@ -76,7 +76,14 @@
           <template #groupheader="{ data }">
             <span class="font-semibold">{{ data.employee.name }}</span>
             <span class="ml-2 text-xs text-stone-500">
-              {{ data.employee.nip }} · {{ t('journeyPlans.visits', { n: countOf(data.employee.id) }, countOf(data.employee.id)) }}
+              {{ data.employee.nip }} ·
+              {{
+                t(
+                  'journeyPlans.visits',
+                  { n: countOf(data.employee.id) },
+                  countOf(data.employee.id),
+                )
+              }}
             </span>
           </template>
           <Column header="#" style="width: 3rem">
@@ -86,7 +93,9 @@
             <template #body="{ data }">
               <div class="font-semibold">{{ data.customer.name }}</div>
               <div class="text-xs text-stone-500">
-                {{ [data.customer.outletType, data.customer.address].filter(Boolean).join(' · ') }}
+                {{
+                  [data.customer.customerType, data.customer.address].filter(Boolean).join(' · ')
+                }}
               </div>
             </template>
           </Column>
@@ -136,7 +145,9 @@
             <div class="py-6 text-center text-stone-500">{{ t('journeyPlans.empty') }}</div>
           </template>
           <template #footer>
-            <span class="text-xs text-stone-600">{{ t('journeyPlans.total', { n: rows.length }, rows.length) }}</span>
+            <span class="text-xs text-stone-600">{{
+              t('journeyPlans.total', { n: rows.length }, rows.length)
+            }}</span>
           </template>
         </DataTable>
       </template>

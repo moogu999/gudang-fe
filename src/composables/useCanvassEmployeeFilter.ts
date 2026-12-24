@@ -1,11 +1,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { EmployeeTypesService } from '@/services'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import FilterOperator from '@/constants/filterOperator'
 
 /**
  * Filter that narrows an employee picker to Canvass employees. Employee types are
- * master data matched by name, so the id is looked up once on mount; until it
+ * master data matched by system key, so the id is looked up once on mount; until it
  * arrives `ready` is false and the picker should not be offered yet.
  */
 export function useCanvassEmployeeFilter() {
@@ -14,7 +14,8 @@ export function useCanvassEmployeeFilter() {
   onMounted(async () => {
     try {
       const types = (await EmployeeTypesService.list()).data
-      canvassTypeId.value = types.find((x) => x.name === EMPLOYEE_TYPE_NAMES.CANVASS)?.id ?? null
+      canvassTypeId.value =
+        types.find((x) => x.systemKey === EMPLOYEE_TYPE_KEYS.CANVASS)?.id ?? null
     } catch {
       canvassTypeId.value = null
     }

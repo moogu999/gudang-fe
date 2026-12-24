@@ -1,3 +1,4 @@
+import type { EmployeeTypeKey } from '@/constants/employeeTypes'
 import type { LabelRef } from './salesTeam.type'
 
 export type TargetSource = 'principal' | 'internal'
@@ -69,6 +70,7 @@ export interface SalesmanTargetLine {
   employeeCode?: string
   employeeName: string
   employeeTypeName: string
+  typeKey?: EmployeeTypeKey | null
   employeeActive: boolean
   teamCodes: string[]
   targetValue?: string
@@ -162,6 +164,7 @@ export interface SalesmanTargetCandidate {
   code?: string
   name: string
   typeName: string
+  typeKey?: EmployeeTypeKey | null
   teamCodes: string[]
   principals: string[]
 }

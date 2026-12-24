@@ -27,7 +27,7 @@ function device(overrides: Partial<Device> = {}): Device {
 
 function review(overrides: Partial<ChangeRequestReview> = {}): ChangeRequestReview {
   return {
-    employee: { id: 1, name: 'Budi', typeName: 'Salesman' },
+    employee: { id: 1, name: 'Budi', typeName: 'Salesman', typeKey: 'salesman' },
     current: device(),
     requested: device({ id: 2, status: 'pending', model: 'Galaxy A15' }),
     checks: { pinLogin: true, notBoundElsewhere: true, notBlocked: true, noRiskFlags: true },

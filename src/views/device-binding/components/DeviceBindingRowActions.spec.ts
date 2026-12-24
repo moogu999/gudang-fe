@@ -39,7 +39,7 @@ function device(overrides: Partial<Device> = {}): Device {
 
 function row(overrides: Partial<DeviceBinding> = {}): DeviceBinding {
   return {
-    employee: { id: 1, name: 'Budi', typeName: 'Salesman' },
+    employee: { id: 1, name: 'Budi', typeName: 'Salesman', typeKey: 'salesman' },
     status: 'active',
     currentDevice: device(),
     appOutdated: false,

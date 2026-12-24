@@ -8,7 +8,7 @@ import {
   ProductLabelOptionsService,
 } from '@/services'
 import { GenericQueryBuilder } from '@/services/genericQueryBuilder'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import type { Base } from '@/types/api.type'
 import type { Branch } from '@/types/branch.type'
 import type { ProductLabelSystemKey } from '@/types/productLabelDefinition.type'
@@ -69,10 +69,10 @@ export function userBranchesFetcher(branchIds: number[]) {
   }
 }
 
-/** The id of the "Sales Supervisor" employee type, looked up by name. */
+/** The id of the Sales Supervisor employee type, looked up by system key. */
 export async function findSalesSupervisorTypeId(): Promise<number | undefined> {
   const res = await EmployeeTypesService.list('limit=100')
-  return res.data.find((et) => et.name === EMPLOYEE_TYPE_NAMES.SALES_SUPERVISOR)?.id
+  return res.data.find((et) => et.systemKey === EMPLOYEE_TYPE_KEYS.SALES_SUPERVISOR)?.id
 }
 
 /** `InfiniteSelect` filters for the eligible supervisors of a branch. */

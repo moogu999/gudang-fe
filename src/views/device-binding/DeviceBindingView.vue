@@ -125,7 +125,7 @@
             <Tag
               v-else-if="col.field === 'mode'"
               v-tooltip.top="data.employee.typeName"
-              :value="modeLabel(data.employee.typeName)"
+              :value="modeLabel(data.employee)"
               severity="secondary"
             />
 
@@ -255,13 +255,14 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import { DeviceBindingService, SalesTeamsService } from '@/services'
 import { usePermissions } from '@/composables'
 import { useAuthStore } from '@/stores'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import { branchLabel } from '@/utils/branchHelper'
 import type { Base } from '@/types/api.type'
 import type { Column } from '@/types/table.type'
 import type { SalesTeam } from '@/types/salesTeam.type'
 import type {
   ActivationCodeView,
+  BindingEmployee,
   DeviceActionKind,
   DeviceBinding,
   DeviceBindingStatusFilter,
@@ -416,10 +417,10 @@ function rowClass(row: DeviceBinding): string | undefined {
   return row.status === 'pending_review' ? '!bg-amber-50' : undefined
 }
 
-function modeLabel(typeName: string): string {
-  if (typeName === EMPLOYEE_TYPE_NAMES.CANVASS) return t('deviceBinding.mode.canvass')
-  if (typeName === EMPLOYEE_TYPE_NAMES.SALESMAN) return t('deviceBinding.mode.salesman')
-  return typeName
+function modeLabel(employee: BindingEmployee): string {
+  if (employee.typeKey === EMPLOYEE_TYPE_KEYS.CANVASS) return t('deviceBinding.mode.canvass')
+  if (employee.typeKey === EMPLOYEE_TYPE_KEYS.SALESMAN) return t('deviceBinding.mode.salesman')
+  return employee.typeName
 }
 
 function lastSyncText(iso: string): string {

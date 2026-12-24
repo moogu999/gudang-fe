@@ -102,7 +102,7 @@ import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import { EmployeeTypesService, EmployeesService, VisitRulesService } from '@/services'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import { ApiError } from '@/types/api.type'
 import type { Employee, EmployeeType } from '@/types/employee.type'
 import type {
@@ -131,9 +131,9 @@ const modeOptions = computed(() => [
 ])
 
 const typeId = computed(() => {
-  const name =
-    modeFilter.value === 'canvass' ? EMPLOYEE_TYPE_NAMES.CANVASS : EMPLOYEE_TYPE_NAMES.SALESMAN
-  return types.value.find((x) => x.name === name)?.id
+  const key =
+    modeFilter.value === 'canvass' ? EMPLOYEE_TYPE_KEYS.CANVASS : EMPLOYEE_TYPE_KEYS.SALESMAN
+  return types.value.find((x) => x.systemKey === key)?.id
 })
 
 // Only active, finished employees of the chosen type.

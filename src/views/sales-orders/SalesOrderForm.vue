@@ -350,7 +350,12 @@
 
         <!-- Is Cash -->
         <div class="flex items-center gap-2">
-          <Checkbox input-id="isCash" name="isCash" :binary="true" :disabled="mode === DialogMode.VIEW" />
+          <Checkbox
+            input-id="isCash"
+            name="isCash"
+            :binary="true"
+            :disabled="mode === DialogMode.VIEW"
+          />
           <label for="isCash" class="text-sm font-semibold">{{
             t('salesOrders.fields.isCash')
           }}</label>
@@ -542,6 +547,7 @@ import { translateCustomerBranchError } from '@/utils/customerBranchErrors'
 import { ApiError } from '@/types/api.type'
 import type { CreditExposure } from '@/types/arClearing.type'
 import ToastLife from '@/constants/toastLife'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import type { SalesOrderConfig, SalesOrderStatus, SalesOrderType, InvoiceListItem } from '@/types'
 import type {
   SalesOrderDetailRow,
@@ -1539,7 +1545,7 @@ onBeforeMount(async () => {
       props.mode === DialogMode.ADD ? SalesOrderConfigService.getMyBranch() : Promise.resolve(null),
       SalesOrderTypesService.list(),
     ])
-    const salesmanType = typesResponse.data.find((t) => t.name === 'Salesman')
+    const salesmanType = typesResponse.data.find((t) => t.systemKey === EMPLOYEE_TYPE_KEYS.SALESMAN)
     salesmanTypeId.value = salesmanType?.id
     taxRate.value = parseFloat(taxConfig.percentage) || 0
     soConfig.value = config

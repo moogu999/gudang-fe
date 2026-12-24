@@ -6,6 +6,8 @@
  * with `== null` or optional chaining.
  */
 
+import type { EmployeeTypeKey } from '@/constants/employeeTypes'
+
 export type BindingStatus = 'pending_review' | 'active' | 'blocked' | 'not_logged_in'
 export type DeviceStatus = 'pending' | 'active' | 'sync_only' | 'released' | 'rejected' | 'blocked'
 export type DevicePlatform = 'android' | 'ios'
@@ -31,6 +33,7 @@ export interface BindingEmployee {
   nip?: string
   phone?: string
   typeName: string
+  typeKey?: EmployeeTypeKey | null
   branch?: DeviceBindingRef
   team?: DeviceBindingRef
   supervisorName?: string

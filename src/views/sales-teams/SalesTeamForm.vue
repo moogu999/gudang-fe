@@ -209,7 +209,7 @@ import { useAuthStore } from '@/stores'
 import { branchLabel } from '@/utils/branchHelper'
 import DateFormat from '@/constants/dateFormat'
 import FilterOperator from '@/constants/filterOperator'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import type { Base } from '@/types/api.type'
 import type {
   CreateSalesTeamRequest,
@@ -272,7 +272,7 @@ const savedSupervisorInvalid = computed(
   () =>
     !!base &&
     (!base.supervisor.isActive ||
-      base.supervisor.employeeType?.name !== EMPLOYEE_TYPE_NAMES.SALES_SUPERVISOR),
+      base.supervisor.employeeType?.systemKey !== EMPLOYEE_TYPE_KEYS.SALES_SUPERVISOR),
 )
 const supervisorEmployeeId = ref<number | undefined>(
   base && !savedSupervisorInvalid.value ? base.supervisor.id : undefined,

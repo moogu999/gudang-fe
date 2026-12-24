@@ -58,7 +58,7 @@
             v-for="et in employeeTypes"
             :key="et.id"
             :name="et.name"
-            :icon="typeIcon(et.name)"
+            :icon="typeIcon(et)"
             :selected="selectedTypeId === et.id"
             @select="handleTypeSelect(et.id)"
           />
@@ -538,7 +538,12 @@ import { branchLabel } from '@/utils/branchHelper'
 import type { Employee, EmployeeType, EmploymentStatus } from '@/types/employee.type'
 import { usePermissions } from '@/composables'
 import { PERMISSIONS, HttpStatus, ToastLife } from '@/constants'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import {
+  EMPLOYEE_TYPE_KEYS,
+  isFieldTypeKey,
+  requiresSalesOrgKey,
+  type EmployeeTypeKey,
+} from '@/constants/employeeTypes'
 import EmployeeRoutesCard from './components/EmployeeRoutesCard.vue'
 import { ApiError } from '@/types/api.type'
 
@@ -570,16 +575,12 @@ const typeError = ref('')
 const employeeTypes = ref<EmployeeType[]>([])
 const selectedTypeId = ref<number | undefined>(undefined)
 
-const selectedTypeName = computed(
-  () => employeeTypes.value.find((et) => et.id === selectedTypeId.value)?.name ?? '',
+const selectedTypeKey = computed(
+  () => employeeTypes.value.find((et) => et.id === selectedTypeId.value)?.systemKey ?? null,
 )
 
 /** Salesman and Canvass employees with N-Force access are bound to one phone. */
-const usesDeviceBinding = computed(() =>
-  [EMPLOYEE_TYPE_NAMES.SALESMAN, EMPLOYEE_TYPE_NAMES.CANVASS].includes(
-    selectedTypeName.value as typeof EMPLOYEE_TYPE_NAMES.SALESMAN,
-  ),
-)
+const usesDeviceBinding = computed(() => isFieldTypeKey(selectedTypeKey.value))
 
 /** The routes the employee holds, for Salesman and Canvass employees who can already be read. */
 const showRoutes = computed(
@@ -611,7 +612,7 @@ function phoneConflictMessage(e: ApiError): string {
     : t('employees.validation.phoneTakenNforce')
 }
 
-const requiresSalesOrg = computed(() => ['Salesman', 'Collector'].includes(selectedTypeName.value))
+const requiresSalesOrg = computed(() => requiresSalesOrgKey(selectedTypeKey.value))
 
 // Current salesOrg for supervisor filter
 const currentSalesOrgId = ref<number | undefined>(undefined)
@@ -719,16 +720,23 @@ function handleTypeSelect(id: number) {
   isDirty.value = true
 }
 
-function typeIcon(name: string): string {
-  const map: Record<string, string> = {
-    Salesman: 'pi pi-briefcase',
-    Finance: 'pi pi-wallet',
-    Driver: 'pi pi-car',
-    Collector: 'pi pi-dollar',
-    Management: 'pi pi-crown',
-    [EMPLOYEE_TYPE_NAMES.SALES_SUPERVISOR]: 'pi pi-users',
-  }
-  return map[name] ?? 'pi pi-user'
+const KEYED_TYPE_ICONS: Partial<Record<EmployeeTypeKey, string>> = {
+  [EMPLOYEE_TYPE_KEYS.SALESMAN]: 'pi pi-briefcase',
+  [EMPLOYEE_TYPE_KEYS.DRIVER]: 'pi pi-car',
+  [EMPLOYEE_TYPE_KEYS.COLLECTOR]: 'pi pi-dollar',
+  [EMPLOYEE_TYPE_KEYS.SALES_SUPERVISOR]: 'pi pi-users',
+}
+
+/** Seeded user-defined types have no key; their icon is cosmetic, so it goes by name. */
+const NAMED_TYPE_ICONS: Record<string, string> = {
+  Finance: 'pi pi-wallet',
+  Management: 'pi pi-crown',
+}
+
+function typeIcon(et: EmployeeType): string {
+  return (
+    (et.systemKey && KEYED_TYPE_ICONS[et.systemKey]) || NAMED_TYPE_ICONS[et.name] || 'pi pi-user'
+  )
 }
 
 // Load employee types

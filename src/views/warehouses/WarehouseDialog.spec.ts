@@ -14,7 +14,7 @@ vi.mock('@/services', () => ({
   EmployeesService: { listForSelect: vi.fn(async () => emptyPage) },
   EmployeeTypesService: {
     list: vi.fn(async () => ({
-      data: [{ id: 7, name: 'Canvass' }],
+      data: [{ id: 7, name: 'Kanvas', systemKey: 'canvass' }],
       meta: { total: 1, limit: 10, offset: 0 },
     })),
   },

@@ -52,7 +52,7 @@
         </template>
       </Column>
       <Column :header="t('salesTeams.members.columns.mode')">
-        <template #body="{ data }">{{ modeLabel(data.employee.employeeType?.name) }}</template>
+        <template #body="{ data }">{{ modeLabel(data.employee.employeeType) }}</template>
       </Column>
       <Column :header="t('salesTeams.members.columns.joined')">
         <template #body="{ data }">{{ formatDate(data.startDate) }}</template>
@@ -111,7 +111,7 @@ import { useToast } from 'primevue/usetoast'
 import { SalesTeamsService } from '@/services'
 import { commonErrorToast } from '@/services/toast'
 import DateFormat from '@/constants/dateFormat'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import type { SalesTeam, SalesTeamMember } from '@/types/salesTeam.type'
 import SalesTeamAddMemberDialog from './SalesTeamAddMemberDialog.vue'
 import SalesTeamEndMemberDialog from './SalesTeamEndMemberDialog.vue'
@@ -161,10 +161,10 @@ function initials(name: string): string {
     .join('')
 }
 
-function modeLabel(typeName: string | undefined): string {
-  if (typeName === EMPLOYEE_TYPE_NAMES.SALESMAN) return t('salesTeams.members.mode.Salesman')
-  if (typeName === EMPLOYEE_TYPE_NAMES.CANVASS) return t('salesTeams.members.mode.Canvass')
-  return typeName ?? '—'
+function modeLabel(type: { name: string; systemKey?: string | null } | undefined): string {
+  if (type?.systemKey === EMPLOYEE_TYPE_KEYS.SALESMAN) return t('salesTeams.members.mode.Salesman')
+  if (type?.systemKey === EMPLOYEE_TYPE_KEYS.CANVASS) return t('salesTeams.members.mode.Canvass')
+  return type?.name ?? '—'
 }
 
 function formatDate(date: string): string {

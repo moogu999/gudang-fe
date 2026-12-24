@@ -79,7 +79,7 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import { SalesTeamsService } from '@/services'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import HttpStatus from '@/constants/httpStatus'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { EMPLOYEE_TYPE_KEYS } from '@/constants/employeeTypes'
 import { ApiError } from '@/types/api.type'
 import type { MemberCandidate, SalesTeam } from '@/types/salesTeam.type'
 import { toApiDate, today } from '../salesTeamHelpers'
@@ -104,13 +104,13 @@ const isSaving = ref(false)
 const moveCandidate = ref<MemberCandidate | null>(null)
 
 function candidateLabel(c: MemberCandidate): string {
-  const typeName = c.employee.employeeType?.name
+  const type = c.employee.employeeType
   const mode =
-    typeName === EMPLOYEE_TYPE_NAMES.SALESMAN
+    type?.systemKey === EMPLOYEE_TYPE_KEYS.SALESMAN
       ? t('salesTeams.members.mode.Salesman')
-      : typeName === EMPLOYEE_TYPE_NAMES.CANVASS
+      : type?.systemKey === EMPLOYEE_TYPE_KEYS.CANVASS
         ? t('salesTeams.members.mode.Canvass')
-        : typeName
+        : type?.name
   const parts = [c.employee.name, c.employee.nip, mode].filter(Boolean).join(' · ')
   return c.currentTeam
     ? `${parts} (${t('salesTeams.addMember.currentlyIn', { code: c.currentTeam.code })})`

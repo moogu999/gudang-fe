@@ -6,6 +6,8 @@
  * `?.`, never `!== null`.
  */
 
+import type { EmployeeTypeKey } from '@/constants/employeeTypes'
+
 export interface SalesTeamRef {
   id: number
   code: string
@@ -23,7 +25,7 @@ export interface SalesTeamEmployeeLite {
   name: string
   /** False also for a draft or deleted employee. */
   isActive: boolean
-  employeeType?: { id: number; name: string }
+  employeeType?: { id: number; name: string; systemKey?: EmployeeTypeKey | null }
 }
 
 /** SKU count per principal. `optionId` and `name` are absent for SKUs without a principal. */

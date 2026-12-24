@@ -1,9 +1,13 @@
+import type { EmployeeTypeKey } from '@/constants/employeeTypes'
+
 export type EmploymentStatus = 'Kontrak' | 'Tetap' | 'Freelance'
 
 export interface EmployeeType {
   id: number
   name: string
   description?: string
+  /** Set on the types the application's rules rely on; absent for a user-defined type. */
+  systemKey?: EmployeeTypeKey | null
 }
 
 export interface EmployeeLite {

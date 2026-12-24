@@ -106,7 +106,7 @@ import { useToast } from 'primevue/usetoast'
 import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import { CustomersService, EmployeesService, JourneyPlansService } from '@/services'
 import { EmployeeTypesService } from '@/services/employeeTypes.service'
-import { EMPLOYEE_TYPE_NAMES } from '@/constants/employeeTypes'
+import { isFieldTypeKey } from '@/constants/employeeTypes'
 import type { Employee } from '@/types/employee.type'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import FilterOperator from '@/constants/filterOperator'
@@ -149,9 +149,7 @@ async function loadSalesmen() {
   salesmenLoading.value = true
   try {
     const types = await EmployeeTypesService.list()
-    const ids = types.data
-      .filter((x) => x.name === EMPLOYEE_TYPE_NAMES.SALESMAN || x.name === EMPLOYEE_TYPE_NAMES.CANVASS)
-      .map((x) => x.id)
+    const ids = types.data.filter((x) => isFieldTypeKey(x.systemKey)).map((x) => x.id)
     const pages = await Promise.all(
       ids.map((id) =>
         EmployeesService.list(
@@ -181,8 +179,7 @@ function customerLabel(c: { code?: string; name?: string }): string {
 }
 
 const canSubmit = computed(
-  () =>
-    !!employeeId.value && !!customerId.value && reason.value.trim().length >= 3,
+  () => !!employeeId.value && !!customerId.value && reason.value.trim().length >= 3,
 )
 
 async function onSubmit() {

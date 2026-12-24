@@ -220,6 +220,9 @@ export interface SalesOrderDetailRow {
   _discounts?: LineDiscount[]
   _bonuses?: LineBonus[]
   _choiceOffers?: ChoiceOffer[]
+  // Set only on the read-only rows the table adds to show a bonus
+  _bonus?: LineBonus
+  _isInvoiceBonus?: boolean
   _choicePicks?: Record<string, number[]> // promotionId (as string) → chosen productIds
   _manualDiscounts?: ManualDiscount[]
   pinnedUom?: PinnedUom | null

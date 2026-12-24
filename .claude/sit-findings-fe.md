@@ -1,6 +1,6 @@
 # SIT Findings — Frontend Backlog
 
-Status (checked against the code 2026-12-24): **open: F5.** Done: F1, F2, F7, F8 (built 2026-12-24), F10 (products were the last form that took a number before saving). SIT findings (2026-10-10) that are not covered by a
+Status (checked against the code 2026-12-24): **all done.** F1, F2, F5 (built 2026-12-24), F7, F8 (built 2026-12-24), F10 (products were the last form that took a number before saving). SIT findings (2026-10-10) that are not covered by a
 dedicated plan. Each item is independent; implement and ship them separately.
 Backend counterparts are in `gudang-be/.claude/sit-findings-be.md`.
 
@@ -113,6 +113,12 @@ marker. A permitted route is unaffected.
 2. **Render bonuses as rows (chosen):** after their parent line, read-only, price 0, marked "Bonus" with
    the promotion code. Display only: they stay bonus records, not order lines, so totals and
    the payload do not change.
+
+**Done (2026-12-24):** `SalesOrderDetailsTable.vue` adds the bonus rows in `displayRows`; they never
+enter the rows handed to the form. Whole-invoice bonuses follow the last line ("Bonus Invoice"), and
+items picked from a choice offer appear as rows as soon as they are ticked. Known gap: on the
+add/edit page the preview (`/v1/sales-orders/resolve`) does not return the bonus product's units, so
+the quantity is a bare number until the order is saved.
 
 ---
 

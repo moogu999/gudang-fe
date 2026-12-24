@@ -18,9 +18,11 @@
     </div>
 
     <DataTable
+      ref="table"
       v-model:expanded-rows="expandedRows"
       v-model:editing-rows="editingRows"
-      :value="localRows"
+      :value="displayRows"
+      :row-class="rowClass"
       :edit-mode="mode !== DialogMode.VIEW ? 'row' : undefined"
       data-key="_localId"
       striped-rows
@@ -29,10 +31,8 @@
       @row-edit-save="onRowEditSave"
     >
       <Column header="#" style="width: 3rem">
-        <template #body="{ index, data }">
-          <span class="text-stone-400">{{
-            (data as SalesOrderDetailRow)._isPlaceholder ? '' : index + 1
-          }}</span>
+        <template #body="{ data }">
+          <span class="text-stone-400">{{ lineNumber(data as SalesOrderDetailRow) }}</span>
         </template>
       </Column>
 
@@ -61,6 +61,23 @@
       <Column field="productId" :header="t('salesOrders.details.product')">
         <template #body="{ data }">
           {{ (data as SalesOrderDetailRow).product?.name ?? '' }}
+          <div
+            v-if="(data as SalesOrderDetailRow)._bonus"
+            class="mt-0.5 flex min-w-48 flex-wrap items-center gap-1 text-xs text-stone-500"
+          >
+            <Tag
+              severity="success"
+              :value="
+                (data as SalesOrderDetailRow)._isInvoiceBonus
+                  ? t('salesOrders.details.invoiceBonus')
+                  : t('salesOrders.details.bonus')
+              "
+            />
+            <span>{{ (data as SalesOrderDetailRow)._bonus!.promotionCode }}</span>
+            <span v-if="(data as SalesOrderDetailRow)._bonus!.promotionDescription">
+              — {{ (data as SalesOrderDetailRow)._bonus!.promotionDescription }}
+            </span>
+          </div>
         </template>
       </Column>
 
@@ -221,19 +238,21 @@
 
       <!-- Delete -->
       <Column v-if="mode !== DialogMode.VIEW" style="width: 3rem">
-        <template #body="{ index, data }">
+        <template #body="{ data }">
           <Button
-            v-if="!(data as SalesOrderDetailRow)._isPlaceholder"
+            v-if="
+              !(data as SalesOrderDetailRow)._isPlaceholder && !(data as SalesOrderDetailRow)._bonus
+            "
             icon="pi pi-trash"
             size="small"
             severity="danger"
             text
-            @click="removeRow(index)"
+            @click="removeRow(data as SalesOrderDetailRow)"
           />
         </template>
       </Column>
 
-      <!-- Row expansion: discounts, bonuses, choice pickers -->
+      <!-- Row expansion: discounts, choice pickers (bonuses are rows of their own) -->
       <template #expansion="{ data }">
         <div class="bg-stone-50 px-4 py-3">
           <!-- Promotion discounts breakdown -->
@@ -285,45 +304,6 @@
                     {{ formatValue(disc.taxBaseAmount) }}
                   </td>
                   <td class="py-0.5 text-right text-red-600">{{ formatValue(disc.taxAmount) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-
-          <!-- Bonus items -->
-          <template v-if="(data as SalesOrderDetailRow)._bonuses?.length">
-            <p class="mb-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">
-              {{ t('salesOrders.details.bonusItems') }}
-            </p>
-            <table class="mb-3 w-full text-xs">
-              <tbody>
-                <tr
-                  v-for="bonus in (data as SalesOrderDetailRow)._bonuses"
-                  :key="`${bonus.promotionId}-${bonus.bonusProductId}`"
-                  class="border-b border-stone-100"
-                >
-                  <td class="py-0.5">
-                    <span>{{ bonus.promotionCode }}</span>
-                    <p v-if="bonus.promotionDescription" class="text-stone-400">
-                      {{ bonus.promotionDescription }}
-                    </p>
-                  </td>
-                  <td class="py-0.5 text-right text-green-700">
-                    <div class="flex flex-col gap-0">
-                      <span>{{ getBonusQtyDisplay(bonus).qty }}</span>
-                      <span
-                        v-if="getBonusQtyDisplay(bonus).label"
-                        class="text-xs text-green-600/70"
-                        >{{ getBonusQtyDisplay(bonus).label }}</span
-                      >
-                      <span
-                        v-if="getBonusQtyDisplay(bonus).baseQty"
-                        class="text-xs text-green-600/70"
-                        >{{ getBonusQtyDisplay(bonus).baseQty }}</span
-                      >
-                    </div>
-                    <span>× {{ bonus.bonusProductCode }} - {{ bonus.bonusProductName }}</span>
-                  </td>
                 </tr>
               </tbody>
             </table>
@@ -437,10 +417,7 @@
       <template #empty>{{ t('salesOrders.details.empty') }}</template>
 
       <!-- Invoice-level promotion rewards (whole-invoice target) -->
-      <template
-        v-if="headerDiscounts.length || headerBonuses.length || headerChoiceOffers.length"
-        #footer
-      >
+      <template v-if="headerDiscounts.length || headerChoiceOffers.length" #footer>
         <div class="space-y-4 bg-amber-50 px-4 py-3">
           <!-- Invoice discounts -->
           <template v-if="headerDiscounts.length">
@@ -483,45 +460,6 @@
                     {{ formatValue(disc.taxBaseAmount) }}
                   </td>
                   <td class="py-0.5 text-right text-red-600">{{ formatValue(disc.taxAmount) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-
-          <!-- Invoice bonuses -->
-          <template v-if="headerBonuses.length">
-            <p class="mb-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">
-              {{ t('salesOrders.details.invoiceBonuses') }}
-            </p>
-            <table class="w-full text-xs">
-              <tbody>
-                <tr
-                  v-for="bonus in headerBonuses"
-                  :key="`${bonus.promotionId}-${bonus.bonusProductId}`"
-                  class="border-b border-amber-100"
-                >
-                  <td class="py-0.5">
-                    <span>{{ bonus.promotionCode }}</span>
-                    <p v-if="bonus.promotionDescription" class="text-stone-400">
-                      {{ bonus.promotionDescription }}
-                    </p>
-                  </td>
-                  <td class="py-0.5 text-right text-green-700">
-                    <div class="flex flex-col gap-0">
-                      <span>{{ getBonusQtyDisplay(bonus).qty }}</span>
-                      <span
-                        v-if="getBonusQtyDisplay(bonus).label"
-                        class="text-xs text-green-600/70"
-                        >{{ getBonusQtyDisplay(bonus).label }}</span
-                      >
-                      <span
-                        v-if="getBonusQtyDisplay(bonus).baseQty"
-                        class="text-xs text-green-600/70"
-                        >{{ getBonusQtyDisplay(bonus).baseQty }}</span
-                      >
-                    </div>
-                    <span>× {{ bonus.bonusProductCode }} - {{ bonus.bonusProductName }}</span>
-                  </td>
                 </tr>
               </tbody>
             </table>
@@ -602,6 +540,7 @@ import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
+import Tag from 'primevue/tag'
 import ProgressSpinner from 'primevue/progressspinner'
 import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import ManualDiscountEditor from '@/components/discount/ManualDiscountEditor.vue'
@@ -648,6 +587,96 @@ const localRows = ref<SalesOrderDetailRow[]>([...props.modelValue])
 const editingRows = ref<SalesOrderDetailRow[]>([])
 const expandedRows = ref<Record<string, boolean>>({})
 let skipNextWatch = false
+
+/** Bonuses the customer picked from the offers but that are not saved as bonuses yet. */
+function pickedBonuses(
+  offers: ChoiceOffer[] | undefined,
+  picks: Record<string, number[]> | undefined,
+): LineBonus[] {
+  return (offers ?? []).flatMap((offer) =>
+    offer.pool
+      .filter((item) => picks?.[String(offer.promotionId)]?.includes(item.productId))
+      .map((item) => ({
+        promotionId: offer.promotionId,
+        promotionCode: offer.promotionCode,
+        promotionDescription: offer.promotionDescription,
+        bonusProductId: item.productId,
+        bonusProductCode: item.productCode,
+        bonusProductName: item.productName,
+        qty: item.bonusAmount,
+      })),
+  )
+}
+
+function toBonusRows(bonuses: LineBonus[], parentId: string): SalesOrderDetailRow[] {
+  return bonuses.map((bonus, i) => ({
+    _localId: `${parentId}:bonus:${bonus.promotionId}:${bonus.bonusProductId}:${i}`,
+    _bonus: bonus,
+    _isInvoiceBonus: parentId === INVOICE,
+    productId: bonus.bonusProductId,
+    product: {
+      id: bonus.bonusProductId,
+      code: bonus.bonusProductCode,
+      name: bonus.bonusProductName,
+      uomGroup: bonus.uomGroup,
+    } as SalesOrderDetailRow['product'],
+    pinnedUom: bonus.pinnedUom,
+    quantity: parseFloat(bonus.qty),
+    price: 0,
+    discount: 0,
+    _taxBaseAmount: '0',
+    _taxAmount: '0',
+  }))
+}
+
+const INVOICE = 'invoice'
+
+// What the table shows: each line followed by its bonuses, then the whole-invoice bonuses, then
+// the empty line for a new item. Bonus rows exist only here. They never enter localRows, so they
+// can't reach the totals or the saved order.
+const displayRows = computed(() => [
+  ...localRows.value
+    .filter((row) => !row._isPlaceholder)
+    .flatMap((row) => [
+      row,
+      ...toBonusRows(
+        [...(row._bonuses ?? []), ...pickedBonuses(row._choiceOffers, row._choicePicks)],
+        row._localId,
+      ),
+    ]),
+  ...toBonusRows(
+    [...props.headerBonuses, ...pickedBonuses(props.headerChoiceOffers, props.headerChoicePicks)],
+    INVOICE,
+  ),
+  ...localRows.value.filter((row) => row._isPlaceholder),
+])
+
+// Bonus rows are read-only: no expander and no edit button.
+function rowClass(row: SalesOrderDetailRow) {
+  return row._bonus ? '[&_[data-pc-group-section=rowactionbutton]]:!hidden' : ''
+}
+
+function lineNumber(row: SalesOrderDetailRow): number | '' {
+  if (row._isPlaceholder || row._bonus) return ''
+  return localRows.value.findIndex((r) => r._localId === row._localId) + 1
+}
+
+// PrimeVue keeps the values being typed by row position, so a bonus row appearing or going above
+// a line in edit mode would hand them to another row. Move them along with their line.
+const table = ref<{ d_editingMeta: Record<number, unknown> } | null>(null)
+
+watch(
+  () => displayRows.value.map((row) => row._localId),
+  (ids, oldIds) => {
+    if (!table.value) return
+    const moved: Record<number, unknown> = {}
+    for (const [index, meta] of Object.entries(table.value.d_editingMeta)) {
+      const newIndex = ids.indexOf(oldIds[Number(index)])
+      if (newIndex !== -1) moved[newIndex] = meta
+    }
+    table.value.d_editingMeta = moved
+  },
+)
 
 function createPlaceholderRow(): SalesOrderDetailRow {
   return {
@@ -705,13 +734,9 @@ watch(
       localRows.value = [...newRows]
     }
 
-    // Auto-expand rows that gain discounts, bonuses, or choice offers
+    // Auto-expand rows that gain discounts or choice offers
     newRows.forEach((row) => {
-      if (
-        (row._discounts?.length ?? 0) > 0 ||
-        (row._bonuses?.length ?? 0) > 0 ||
-        (row._choiceOffers?.length ?? 0) > 0
-      ) {
+      if ((row._discounts?.length ?? 0) > 0 || (row._choiceOffers?.length ?? 0) > 0) {
         expandedRows.value[row._localId] = true
       }
     })
@@ -733,18 +758,18 @@ function addRow() {
   ensurePlaceholder()
 }
 
-function removeRow(index: number) {
-  localRows.value.splice(index, 1)
+function removeRow(row: SalesOrderDetailRow) {
+  localRows.value = localRows.value.filter((r) => r._localId !== row._localId)
   emitRows()
   ensurePlaceholder()
 }
 
-function onRowEditSave(event: { newData: SalesOrderDetailRow; index: number }) {
-  const { newData, index } = event
+function onRowEditSave(event: { newData: SalesOrderDetailRow }) {
+  const { newData } = event
   if (newData._isPlaceholder && newData.productId) {
     newData._isPlaceholder = false
   }
-  localRows.value[index] = newData
+  localRows.value = localRows.value.map((r) => (r._localId === newData._localId ? newData : r))
   emitRows()
   ensurePlaceholder()
 }
@@ -771,23 +796,6 @@ function getUomLabel(data: SalesOrderDetailRow): string | undefined {
   if (!levels?.length) return undefined
   if (levels.length === 1) return levels[0].uom?.symbol
   return levels.map((l) => l.uom?.symbol ?? '?').join(' / ')
-}
-
-function getBonusQtyDisplay(bonus: LineBonus): {
-  qty: string
-  label?: string
-  baseQty?: string
-} {
-  const levels = pinnedToLevels(bonus.pinnedUom) ?? bonus.uomGroup?.levels
-  if (!levels || levels.length <= 1) {
-    return { qty: `+${bonus.qty}` }
-  }
-  const decomposed = decomposeBaseQty(parseFloat(bonus.qty), levels)
-  const qty = '+' + decomposed.join(' / ')
-  const label = levels.map((l) => l.uom?.symbol ?? '?').join(' / ')
-  const smallestSymbol = levels.at(-1)?.uom?.symbol
-  const baseQty = smallestSymbol ? `+${parseFloat(bonus.qty)} ${smallestSymbol}` : undefined
-  return { qty, label, baseQty }
 }
 
 function getTierString(data: SalesOrderDetailRow): string {

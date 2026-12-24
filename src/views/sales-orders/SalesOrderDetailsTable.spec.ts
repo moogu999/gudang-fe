@@ -47,6 +47,14 @@ function bonus(code: string, overrides: Partial<LineBonus> = {}): LineBonus {
   }
 }
 
+const pinnedUom = {
+  uomGroupId: 1,
+  levels: [
+    { levelOrder: 1, uomId: 1, symbol: 'CTN', qtyPerParent: null },
+    { levelOrder: 2, uomId: 2, symbol: 'PCS', qtyPerParent: 12 },
+  ],
+} as unknown as LineBonus['pinnedUom']
+
 const offer: ChoiceOffer = {
   promotionId: 11,
   promotionCode: 'PRM-11',
@@ -104,13 +112,6 @@ describe('SalesOrderDetailsTable bonus rows', () => {
   })
 
   it("shows the quantity in the bonus product's units", () => {
-    const pinnedUom = {
-      uomGroupId: 1,
-      levels: [
-        { levelOrder: 1, uomId: 1, symbol: 'CTN', qtyPerParent: null },
-        { levelOrder: 2, uomId: 2, symbol: 'PCS', qtyPerParent: 12 },
-      ],
-    } as unknown as LineBonus['pinnedUom']
     const w = mountTable({
       modelValue: [line('a', { _bonuses: [bonus('B-1', { qty: '14', pinnedUom })] })],
     })
@@ -125,6 +126,16 @@ describe('SalesOrderDetailsTable bonus rows', () => {
       headerChoicePicks: { 11: [80] },
     })
     expect(codes(w)).toEqual(['P-a', 'C-81', 'C-80'])
+  })
+
+  it('shows a picked item in its own units', () => {
+    const pool = [{ ...offer.pool[0], bonusAmount: '14', pinnedUom }]
+    const w = mountTable({
+      headerChoiceOffers: [{ ...offer, pool }],
+      headerChoicePicks: { 11: [80] },
+    })
+    expect(rows(w)[0][COLUMNS.qty]).toContain('1 / 2')
+    expect(rows(w)[0][COLUMNS.qty]).toContain('CTN / PCS')
   })
 
   it('never hands bonus rows to the form', async () => {

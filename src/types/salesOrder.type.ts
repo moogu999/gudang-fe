@@ -56,6 +56,7 @@ export interface ChoicePoolItem {
   productCode: string
   productName: string
   bonusAmount: string
+  pinnedUom?: PinnedUom | null
 }
 
 export interface ChoiceOffer {

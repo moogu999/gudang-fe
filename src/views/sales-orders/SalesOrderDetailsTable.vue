@@ -604,6 +604,7 @@ function pickedBonuses(
         bonusProductCode: item.productCode,
         bonusProductName: item.productName,
         qty: item.bonusAmount,
+        pinnedUom: item.pinnedUom,
       })),
   )
 }

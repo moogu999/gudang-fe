@@ -116,9 +116,9 @@ marker. A permitted route is unaffected.
 
 **Done (2026-12-24):** `SalesOrderDetailsTable.vue` adds the bonus rows in `displayRows`; they never
 enter the rows handed to the form. Whole-invoice bonuses follow the last line ("Bonus Invoice"), and
-items picked from a choice offer appear as rows as soon as they are ticked. Known gap: on the
-add/edit page the preview (`/v1/sales-orders/resolve`) does not return the bonus product's units, so
-the quantity is a bare number until the order is saved.
+items picked from a choice offer appear as rows as soon as they are ticked. The
+preview (`/v1/sales-orders/resolve`) returns each bonus product's units as `pinnedUom`, so unsaved
+orders show them too.
 
 ---
 

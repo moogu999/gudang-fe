@@ -8,6 +8,7 @@
 
   <Form
     v-else
+    ref="formRef"
     v-slot="$form"
     :initial-values="initialValues"
     :resolver="resolver"
@@ -115,33 +116,6 @@
           >
         </div>
 
-        <!-- Warehouse -->
-        <div class="flex flex-col gap-1">
-          <label for="warehouseId" class="text-sm font-semibold">{{
-            t('goodsReceipts.fields.warehouse')
-          }}</label>
-          <InfiniteSelect
-            id="warehouseId"
-            name="warehouseId"
-            option-label="name"
-            option-value="id"
-            :fetch-fn="(q) => WarehousesService.list(q)"
-            :initial-option="initialWarehouse"
-            :custom-filters="regularWarehouseFilters"
-            :disabled="mode === DialogMode.VIEW"
-            sort-by="name"
-            sort-operator="asc"
-            class="w-full"
-          />
-          <Message
-            v-if="$form.warehouseId?.invalid"
-            severity="error"
-            size="small"
-            variant="simple"
-            >{{ $form.warehouseId.error.message }}</Message
-          >
-        </div>
-
         <!-- Branch — only shown when the user has more than one assigned branch -->
         <div v-if="showBranchPicker" class="flex flex-col gap-1">
           <label for="branchId" class="text-sm font-semibold">{{
@@ -158,10 +132,42 @@
             sort-by="name"
             sort-operator="asc"
             class="w-full"
+            @select-option="(opt) => onBranchSelect(opt as Branch)"
           />
           <Message v-if="$form.branchId?.invalid" severity="error" size="small" variant="simple">{{
             $form.branchId.error.message
           }}</Message>
+        </div>
+
+        <!-- Warehouse -->
+        <div class="flex flex-col gap-1">
+          <label for="warehouseId" class="text-sm font-semibold">{{
+            t('goodsReceipts.fields.warehouse')
+          }}</label>
+          <InfiniteSelect
+            :key="effectiveBranchId"
+            id="warehouseId"
+            name="warehouseId"
+            option-label="name"
+            option-value="id"
+            :fetch-fn="(q) => WarehousesService.list(q)"
+            :initial-option="initialWarehouse"
+            :custom-filters="warehouseFilters"
+            :placeholder="
+              effectiveBranchId === undefined ? t('goodsReceipts.labels.selectBranchFirst') : ''
+            "
+            :disabled="mode === DialogMode.VIEW || effectiveBranchId === undefined"
+            sort-by="name"
+            sort-operator="asc"
+            class="w-full"
+          />
+          <Message
+            v-if="$form.warehouseId?.invalid"
+            severity="error"
+            size="small"
+            variant="simple"
+            >{{ $form.warehouseId.error.message }}</Message
+          >
         </div>
       </div>
 
@@ -176,11 +182,17 @@
           <label class="text-sm font-semibold">{{ t('goodsReceipts.fields.purchaseOrder') }}</label>
           <InfiniteSelect
             v-if="mode === DialogMode.ADD"
+            :key="effectiveBranchId"
             :model-value="selectedPoId"
             :option-label="poOptionLabel"
             option-value="id"
-            :fetch-fn="(q) => GoodsReceiptsService.listAvailablePurchaseOrders(q)"
-            :placeholder="t('goodsReceipts.labels.selectPurchaseOrder')"
+            :fetch-fn="fetchBranchPurchaseOrders"
+            :placeholder="
+              effectiveBranchId === undefined
+                ? t('goodsReceipts.labels.selectBranchFirst')
+                : t('goodsReceipts.labels.selectPurchaseOrder')
+            "
+            :disabled="effectiveBranchId === undefined"
             show-clear
             class="w-full"
             @update:model-value="onPoUpdate"
@@ -384,7 +396,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Panel from 'primevue/panel'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Form from '@primevue/forms/form'
-import type { FormSubmitEvent } from '@primevue/forms'
+import type { FormInstance, FormSubmitEvent } from '@primevue/forms'
 import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import ApprovalTimeline from '@/components/approval/ApprovalTimeline.vue'
 import ApprovalActionBar from '@/components/approval/ApprovalActionBar.vue'
@@ -424,10 +436,6 @@ import { useNumberSeries } from '@/composables'
 const { t, locale } = useI18n()
 const toast = useToast()
 const confirm = useConfirm()
-const regularWarehouseFilters = [
-  { filterBy: 'kind', filterOperator: FilterOperator.EQUAL, filterValue: 'regular' },
-]
-
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -485,6 +493,42 @@ const initialWarehouse = ref<Warehouse | undefined>()
 const showBranchPicker = computed(() => authStore.branchIds.length > 1)
 const initialBranch = ref<Branch | undefined>()
 
+const formRef = ref<FormInstance | null>(null)
+// ADD: the Branch picker's value. VIEW / EDIT: the saved receipt's branch.
+const selectedBranchId = ref<number | undefined>()
+
+// The branch the receipt is saved on. The warehouse and the purchase order must both belong
+// to it, so neither can be picked while it is unknown.
+const effectiveBranchId = computed(() =>
+  props.mode === DialogMode.ADD && !showBranchPicker.value
+    ? authStore.branchIds[0]
+    : selectedBranchId.value,
+)
+
+const warehouseFilters = computed(() => {
+  const filters: { filterBy: string; filterOperator: string; filterValue: string | number }[] = [
+    { filterBy: 'kind', filterOperator: FilterOperator.EQUAL, filterValue: 'regular' },
+  ]
+  if (effectiveBranchId.value !== undefined) {
+    filters.push({
+      filterBy: 'branch_id',
+      filterOperator: FilterOperator.EQUAL,
+      filterValue: effectiveBranchId.value,
+    })
+  }
+  return filters
+})
+
+// The old branch's warehouse and purchase order can never be valid on the new one. Lines typed
+// by hand are not tied to a branch, so they stay.
+function onBranchSelect(branch: Branch) {
+  if (branch.id === selectedBranchId.value) return
+  selectedBranchId.value = branch.id
+  initialWarehouse.value = undefined
+  formRef.value?.setFieldValue('warehouseId', undefined)
+  if (selectedPoId.value !== undefined) onPoUpdate(undefined)
+}
+
 let userBranchesPromise: Promise<Branch[]> | null = null
 
 function loadUserBranches(): Promise<Branch[]> {
@@ -526,6 +570,14 @@ const effectivePoId = computed(() =>
 const currentSupplierId = ref<number | undefined>()
 const initialSupplier = ref<Supplier | undefined>()
 
+async function fetchBranchPurchaseOrders(query: string): Promise<Base<AvailablePurchaseOrder>> {
+  const params = new URLSearchParams(query)
+  if (effectiveBranchId.value !== undefined) {
+    params.set('branchId', String(effectiveBranchId.value))
+  }
+  return GoodsReceiptsService.listAvailablePurchaseOrders(params.toString())
+}
+
 function poOptionLabel(po: AvailablePurchaseOrder): string {
   return po.no
 }
@@ -555,6 +607,8 @@ async function hydrateFromPurchaseOrder(
     .withFilter('purchaseOrderHeaderId', FilterOperator.EQUAL, poId)
     .build()
   const poDetailsResponse = await PurchaseOrderDetailsService.list(query)
+  // The pick was cleared or changed while its lines were loading.
+  if (props.mode === DialogMode.ADD && selectedPoId.value !== poId) return
   const poDetailsById = new Map(poDetailsResponse.data.map((d) => [d.id, d]))
 
   if (existingDetails?.length) {
@@ -832,6 +886,7 @@ async function loadGoodsReceipt() {
     initialValues.supplierDoNo = receipt.supplierDoNo || ''
     initialValues.remark = receipt.remark || ''
     initialValues.branchId = receipt.branchId
+    selectedBranchId.value = receipt.branchId
 
     currentStatus.value = receipt.status
     currentSupplierId.value = receipt.supplierId ?? undefined
@@ -921,6 +976,7 @@ onBeforeMount(async () => {
       const defaultBranch = branches.find((b) => b.id === authStore.primaryBranchId)
       if (defaultBranch) {
         initialValues.branchId = defaultBranch.id
+        selectedBranchId.value = defaultBranch.id
         initialBranch.value = defaultBranch
       }
     }

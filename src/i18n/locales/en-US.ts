@@ -3167,6 +3167,7 @@ export default {
     labels: {
       selectPurchaseOrder: 'Select an open Purchase Order (optional)',
       noPurchaseOrder: 'Not linked to a Purchase Order',
+      selectBranchFirst: 'Select a branch first',
     },
     details: {
       title: 'Line Items',

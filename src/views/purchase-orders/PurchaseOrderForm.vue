@@ -111,6 +111,7 @@
             option-value="id"
             :fetch-fn="(query) => SuppliersService.listForSelect(query)"
             :initial-option="initialSupplier"
+            :custom-filters="activeSupplierFilters"
             :disabled="mode === DialogMode.VIEW"
             sort-by="name"
             sort-operator="asc"
@@ -428,6 +429,11 @@ const savedTotalAmount = ref(0)
 // Supplier
 const currentSupplier = ref<Supplier | undefined>()
 const initialSupplier = ref<Supplier | undefined>()
+// Only active suppliers can be picked. A saved PO whose supplier was deactivated later still
+// shows it, through initialSupplier.
+const activeSupplierFilters = [
+  { filterBy: 'isActive', filterOperator: FilterOperator.EQUAL, filterValue: 'true' },
+]
 
 // Term of Payment — kept outside the Form/zod schema (not name-bound) because it must be
 // updated programmatically when the supplier changes (it defaults to the supplier's term).

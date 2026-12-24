@@ -3170,6 +3170,7 @@ export default {
     labels: {
       selectPurchaseOrder: 'Pilih Purchase Order yang masih terbuka (opsional)',
       noPurchaseOrder: 'Tidak terhubung ke Purchase Order',
+      selectBranchFirst: 'Pilih cabang terlebih dahulu',
     },
     details: {
       title: 'Detail Item',

@@ -10,7 +10,7 @@ should not be valid there.
 
 # Item 1 — Goods Receipt: Connect Branch and Warehouse
 
-Status: **planned, not started** (checked 2026-12-24: neither item is built). Found during SIT (Produk dan satuan → "Di transaksi, input 2 Karton").
+Status: **done** (built 2026-12-24). Found during SIT (Produk dan satuan → "Di transaksi, input 2 Karton").
 
 ## Problem
 
@@ -129,7 +129,9 @@ Per the scope rule, this goes in its own branch and PR (FE only), not inside the
 
 # Item 2 — Purchase Order: Inactive Suppliers in the Supplier Dropdown
 
-Status: **planned, not started.** Found during SIT (SIT-02-A01): supplier **Gangnam
+Status: **done** (built 2026-12-24, frontend and backend). Not built: the "(nonaktif)" mark, and
+filtering the supplier of a goods receipt without a PO, which the business has yet to confirm.
+Found during SIT (SIT-02-A01): supplier **Gangnam
 (SUP-0003, `is_active = false`)** could be picked for a new PO.
 
 It goes further than picking: **PO-202610-00003** (supplier Gangnam, inactive) was created,

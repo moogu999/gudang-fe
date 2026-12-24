@@ -500,6 +500,7 @@ import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
+import { toApiDate } from '@/utils/apiDate'
 import { useDebounceFn } from '@vueuse/core'
 import { z } from 'zod'
 import Toast from 'primevue/toast'
@@ -1056,8 +1057,8 @@ async function resolveOrder() {
   const request: ResolveSalesOrderRequest = {
     customerId,
     employeeId,
-    orderDate: currentOrderDate.value.toISOString().split('T')[0],
-    priceDate: currentPriceDate.value?.toISOString().split('T')[0] ?? null,
+    orderDate: toApiDate(currentOrderDate.value),
+    priceDate: toApiDate(currentPriceDate.value),
     details: resolveDetails,
   }
 
@@ -1171,6 +1172,8 @@ watch(detailsResolveKey, () => {
 
 function onOrderDateSelect(date: Date) {
   currentOrderDate.value = date
+  // Prices and promotions depend on the order date.
+  scheduleResolve()
 }
 
 function onPriceDateSelect(date: Date) {
@@ -1345,10 +1348,10 @@ async function onFormSubmit(event: FormSubmitEvent) {
   const request: CreateSalesOrderRequest = {
     no,
     status: chosenStatus.value,
-    orderDate: event.states.orderDate.value.toISOString().split('T')[0],
-    priceDate: event.states.priceDate.value?.toISOString().split('T')[0] || null,
-    deliveryDate: deliveryDate.value?.toISOString().split('T')[0] || null,
-    expiredDate: expiredDate.value?.toISOString().split('T')[0] || null,
+    orderDate: toApiDate(event.states.orderDate.value),
+    priceDate: toApiDate(event.states.priceDate.value),
+    deliveryDate: toApiDate(deliveryDate.value),
+    expiredDate: toApiDate(expiredDate.value),
     customerId: event.states.customerId.value,
     employeeId: event.states.employeeId.value,
     remark: event.states.remark.value || null,

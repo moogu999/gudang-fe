@@ -1,6 +1,6 @@
 # SIT Findings — Frontend Backlog
 
-Status (checked against the code 2026-12-24): **open: F2, F5, F7.** Done: F1, F8 (built 2026-12-24), F10 (products were the last form that took a number before saving). SIT findings (2026-10-10) that are not covered by a
+Status (checked against the code 2026-12-24): **open: F5.** Done: F1, F2, F7, F8 (built 2026-12-24), F10 (products were the last form that took a number before saving). SIT findings (2026-10-10) that are not covered by a
 dedicated plan. Each item is independent; implement and ship them separately.
 Backend counterparts are in `gudang-be/.claude/sit-findings-be.md`.
 

@@ -54,6 +54,7 @@ export default {
       cash: 'Cash',
     },
     messages: {
+      accessDenied: "You don't have access to that page.",
       confirmDelete: 'Are you sure you want to delete this {entity}?',
       deleteSuccess: '{entity} deleted successfully',
       deleteInUse:

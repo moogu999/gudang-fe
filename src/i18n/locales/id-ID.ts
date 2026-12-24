@@ -55,6 +55,7 @@ export default {
       cash: 'Tunai',
     },
     messages: {
+      accessDenied: 'Anda tidak memiliki akses ke halaman itu.',
       confirmDelete: 'Apakah Anda yakin ingin menghapus {entity} ini?',
       deleteSuccess: '{entity} berhasil dihapus',
       deleteInUse:
@@ -118,7 +119,7 @@ export default {
     productLabelDefinitions: 'Definisi Label Produk',
     purchasing: 'Pembelian',
     purchaseOrders: 'Purchase Order',
-    purchaseOrderConfigs: 'Konfigurasi PO Pembelian',
+    purchaseOrderConfigs: 'Konfigurasi Purchase Order',
     goodsReceiptConfigs: 'Konfigurasi GR',
     apInvoices: 'Faktur Pembelian',
     apInvoiceConfigs: 'Konfigurasi Faktur Pembelian',
@@ -164,7 +165,7 @@ export default {
     deliveryConfirmations: 'Konfirmasi Pengiriman',
     goodsReturnNotes: 'Bukti Terima Barang',
     configs: 'Konfigurasi',
-    salesOrderConfigs: 'Konfigurasi PO',
+    salesOrderConfigs: 'Konfigurasi Pesanan Penjualan',
     bookingOrderConfigs: 'Konfigurasi BO',
     users: 'Pengguna',
     accessControls: 'Kontrol Akses',

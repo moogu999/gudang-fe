@@ -1,8 +1,16 @@
-import type { RouteLocationNormalized } from 'vue-router'
+import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 import { PERMISSIONS } from '@/constants/permissions'
 
 /** Query parameter Persetujuan Saya adds to a document link: the approval request id. */
 export const APPROVAL_QUERY = 'approval'
+
+/** Query parameter the guard adds to Home when it turned a user away, naming the refused path. */
+export const DENIED_QUERY = 'denied'
+
+/** Where a user without the route's permission is sent. Home reads the query and says why. */
+export function deniedRedirect(to: Pick<RouteLocationNormalized, 'path'>): RouteLocationRaw {
+  return { name: 'Home', query: { [DENIED_QUERY]: to.path } }
+}
 
 /**
  * Whether the navigation guard lets a user onto a route, judged on its

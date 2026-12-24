@@ -3,7 +3,7 @@ import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vu
 import { useAuthStore } from '@/stores'
 import { PERMISSIONS } from '@/constants'
 import i18n from '@/i18n'
-import { canEnterRoute } from './routeAccess'
+import { canEnterRoute, deniedRedirect } from './routeAccess'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -1445,13 +1445,13 @@ const router = createRouter({
           name: 'Canvass',
           component: () => import('@/views/canvass/CanvassView.vue'),
           meta: { titleKey: 'navigation.canvass' },
-          beforeEnter: () => {
+          beforeEnter: (to) => {
             const authStore = useAuthStore()
             const ok =
               authStore.hasPermission(PERMISSIONS.CANVASS_LOADING_READ) ||
               authStore.hasPermission(PERMISSIONS.CANVASS_UNLOADING_READ) ||
               authStore.hasPermission(PERMISSIONS.CANVASS_SALE_READ)
-            return ok || { name: 'Home' }
+            return ok || deniedRedirect(to)
           },
         },
         // The old list URLs land on their tab. Each keeps its own read/write meta
@@ -1655,12 +1655,12 @@ const router = createRouter({
           name: 'Giro',
           component: () => import('@/views/giro/GiroView.vue'),
           meta: { titleKey: 'navigation.giro' },
-          beforeEnter: () => {
+          beforeEnter: (to) => {
             const authStore = useAuthStore()
             const ok =
               authStore.hasPermission(PERMISSIONS.GIRO_RECEIPT_READ) ||
               authStore.hasPermission(PERMISSIONS.GIRO_CLEARING_READ)
-            return ok || { name: 'Home' }
+            return ok || deniedRedirect(to)
           },
         },
         // The old list URLs now land on their tab. Carries its own read/write meta
@@ -1840,7 +1840,7 @@ router.beforeEach(async (to, from, next) => {
   // Check permissions (only for authenticated routes)
   if (requiresAuth && authStore.isAuthenticated) {
     if (!canEnterRoute(to, (id) => authStore.hasPermission(id))) {
-      next({ name: 'Home' })
+      next(deniedRedirect(to))
       return
     }
   }

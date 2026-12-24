@@ -37,8 +37,4 @@ export class NumberSeriesService {
       `${API_ENDPOINTS.NUMBER_SERIES}/preview?entityType=${entityType}`,
     )
   }
-
-  static async generateNext(id: number): Promise<{ code: string }> {
-    return ApiService.post<{ code: string }>(`${API_ENDPOINTS.NUMBER_SERIES}/${id}/next`, {})
-  }
 }

@@ -66,7 +66,8 @@ export interface ProductWithLabels {
  * DTO for creating a new Product
  */
 export interface CreateProductDto {
-  code: string
+  /** Omit it to have the server assign the next number-series code. */
+  code?: string
   name: string
   description?: string
   taxable: boolean

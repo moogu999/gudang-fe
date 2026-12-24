@@ -2616,6 +2616,8 @@ export default {
       comingSoon: 'Segera hadir',
       periodSettings: 'Pengaturan Penukaran Voucher',
       noMinimum: 'Tidak ada minimum',
+      mandatoryHint:
+        'Semua item wajib harus ada di pesanan, masing-masing mencapai minimumnya (dalam satuan terkecil). Tingkatan lalu ditentukan dari total semua item di grup ini.',
       stackableHint: 'Dapat digabung dengan promo lain',
       promoTypes: {
         per_transaction: 'Per Transaksi',

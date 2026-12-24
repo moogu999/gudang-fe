@@ -134,6 +134,9 @@
           </template>
         </Column>
       </DataTable>
+      <small v-if="showMandatoryHint" class="mt-1 block text-gray-500">{{
+        t('promotions.labels.mandatoryHint')
+      }}</small>
     </div>
 
     <!-- Labels qualifier -->
@@ -213,6 +216,9 @@
           </template>
         </Column>
       </DataTable>
+      <small v-if="showMandatoryHint" class="mt-1 block text-gray-500">{{
+        t('promotions.labels.mandatoryHint')
+      }}</small>
     </div>
 
     <!-- Period-based: period settings + voucher tiers -->
@@ -437,6 +443,13 @@ const bonusKindOptions = computed(() => [
   { label: t('promotions.labels.bonusKinds.fixed'), value: 'fixed' },
   { label: t('promotions.labels.bonusKinds.customer_choice'), value: 'customer_choice' },
 ])
+
+const showMandatoryHint = computed(
+  () =>
+    props.promoType === 'per_transaction' &&
+    (group.value.qualifierKind === 'products' ? group.value.products : group.value.labels).length >
+      0,
+)
 
 const perRowThresholdHeader = computed(() => {
   if (props.promoType === 'period_based') {

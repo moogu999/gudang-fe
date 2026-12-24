@@ -2652,6 +2652,8 @@ export default {
       comingSoon: 'Coming soon',
       periodSettings: 'Voucher Redemption Settings',
       noMinimum: 'No minimum',
+      mandatoryHint:
+        'Mandatory items must all be on the order, each at its own minimum (in the smallest unit). The tier is then chosen from the total of every item in this group.',
       stackableHint: 'Can stack with other promos',
       promoTypes: {
         per_transaction: 'Per Transaction',

@@ -576,6 +576,7 @@ import {
 } from '@/services'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import { branchLabel } from '@/utils/branchHelper'
+import { toApiDate } from '@/utils/apiDate'
 import type {
   Employee,
   EmployeeSaveResult,
@@ -984,7 +985,7 @@ function onSalesOrgChange(val: number | undefined) {
 
 // Build date string from Date or undefined
 function toISODate(val: unknown): string | undefined {
-  if (val instanceof Date) return val.toISOString().split('T')[0]
+  if (val instanceof Date) return toApiDate(val)
   return undefined
 }
 

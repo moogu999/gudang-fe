@@ -501,6 +501,7 @@ import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { toApiDate } from '@/utils/apiDate'
+import { unpricedProductNames } from '@/utils/unpricedProducts'
 import { useDebounceFn } from '@vueuse/core'
 import { z } from 'zod'
 import Toast from 'primevue/toast'
@@ -770,6 +771,10 @@ async function loadCreditExposure(customerId: number | undefined) {
 function translateSaveError(e: unknown): unknown {
   if (e instanceof ApiError && e.code === 'CREDIT_LIMIT_EXCEEDED') {
     return new Error(t('salesOrders.credit.exceededError', { detail: e.message }))
+  }
+  if (e instanceof ApiError && e.code === 'SALES_ORDER_NO_PRICE') {
+    const names = unpricedProductNames(e, details.value)
+    return new Error(t('salesOrders.validation.noPrice', { names }))
   }
   return translateCustomerBranchError(e, t)
 }

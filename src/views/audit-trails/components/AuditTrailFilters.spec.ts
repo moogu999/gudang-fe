@@ -162,4 +162,17 @@ describe('AuditTrailFilters', () => {
     emitted = wrapper.emitted('change')!
     expect((emitted[emitted.length - 1][0] as Record<string, unknown>).action).toBeUndefined()
   })
+
+  it('covers the whole of both picked days', async () => {
+    const [from, to] = [new Date(2026, 11, 20), new Date(2026, 11, 24)]
+    const picker = wrapper.findComponent({ name: 'DatePicker' })
+    await picker.vm.$emit('update:modelValue', [from, to])
+    await flushPromises()
+
+    const filters = wrapper.emitted('change')!.at(-1)![0] as { dateRange: [string, string] }
+    expect(filters.dateRange).toEqual([
+      from.toISOString(),
+      new Date(2026, 11, 24, 23, 59, 59, 999).toISOString(),
+    ])
+  })
 })

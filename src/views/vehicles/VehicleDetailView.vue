@@ -697,6 +697,7 @@ import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
 import DatePicker from 'primevue/datepicker'
+import { toApiDate } from '@/utils/apiDate'
 import Message from 'primevue/message'
 import Toast from 'primevue/toast'
 import ResponsiveCard from '@/components/card/ResponsiveCard.vue'
@@ -936,7 +937,7 @@ async function flushPendingDocs(vehicleId: number) {
 
 // Utility: convert Date to ISO date string
 function toISODate(val: unknown): string | undefined {
-  if (val instanceof Date) return val.toISOString().split('T')[0]
+  if (val instanceof Date) return toApiDate(val)
   return undefined
 }
 

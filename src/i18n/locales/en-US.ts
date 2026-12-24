@@ -2280,6 +2280,7 @@ export default {
       sourceInvoiceRequired: 'Source invoice is required',
       detailsRequired: 'At least one item is required',
       detailIncomplete: 'Row {row}: Product and quantity are required',
+      noPrice: 'No valid price for this customer on the order date: {names}',
       returnQtyExceedsInvoiced: 'Row {row}: return quantity cannot exceed the invoiced quantity',
       choicePickRequired: 'Row {row}: please complete all bonus item selections',
       invoiceChoicePickRequired: 'Please complete all invoice-level bonus item selections',

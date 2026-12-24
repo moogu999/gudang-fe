@@ -2286,6 +2286,7 @@ export default {
       sourceInvoiceRequired: 'Invoice sumber wajib dipilih',
       detailsRequired: 'Minimal satu item harus ditambahkan',
       detailIncomplete: 'Baris {row}: Produk dan jumlah wajib diisi',
+      noPrice: 'Belum ada harga yang berlaku untuk pelanggan ini pada tanggal pesanan: {names}',
       returnQtyExceedsInvoiced: 'Baris {row}: jumlah retur tidak boleh melebihi jumlah invoice',
       choicePickRequired: 'Baris {row}: lengkapi semua pilihan item bonus',
       invoiceChoicePickRequired: 'Lengkapi semua pilihan item bonus tingkat invoice',

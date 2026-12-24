@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import dayjs from 'dayjs'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Select from 'primevue/select'
@@ -215,8 +216,12 @@ function emitChange() {
     selectedDateRange.value[0] &&
     selectedDateRange.value[1]
   ) {
-    const fmt = (d: Date) => d.toISOString().slice(0, 10)
-    filters.dateRange = [fmt(selectedDateRange.value[0]), fmt(selectedDateRange.value[1])]
+    // createdAt is a moment, so send the exact start and end of the picked local days.
+    const [from, to] = selectedDateRange.value
+    filters.dateRange = [
+      dayjs(from).startOf('day').toISOString(),
+      dayjs(to).endOf('day').toISOString(),
+    ]
   }
 
   emit('change', filters)

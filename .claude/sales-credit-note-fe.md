@@ -1,6 +1,6 @@
 # Sales Credit Note (Nota Retur) — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-10-15, uncommitted. Unit (1004), type-check and lint green. Live E2E not run until the user gives the go-ahead.
+**Status:** SHIPPED 2026-10-15 (`d7eee68`). IMPLEMENTED 2026-10-15. Unit (1004), type-check and lint green. Live E2E not run until the user gives the go-ahead.
 
 Master plan: `../../.claude/sales-credit-note-master-plan.md`. Decisions **C1–C11** are defined there.
 Backend companion: `../../gudang-be/.claude/sales-credit-note-be.md`. Its §5 is the wire contract.

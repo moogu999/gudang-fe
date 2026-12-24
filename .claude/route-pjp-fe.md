@@ -1,6 +1,6 @@
 # Routes & Permanent Journey Plan — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-10-15 (phases 1, 3, 4, 5, 6 and the config tab). Unit, type-check, lint and a production build are green. The live E2E (master §10) has not been run. Deviations are in §13.
+**Status:** SHIPPED 2026-10-15 (`fb0cbe0`). IMPLEMENTED 2026-10-15 (phases 1, 3, 4, 5, 6 and the config tab). Unit, type-check, lint and a production build are green. Live E2E passed 2026-10-15 (master §12). Deviations are in §13.
 Companion to `.claude/route-pjp-master-plan.md`, whose decisions D1–D16 are referenced by number throughout. The backend companion is `gudang-be/.claude/route-pjp-be.md`; its endpoint tables and error codes are the contract.
 
 | Screen / piece | Template | Why |

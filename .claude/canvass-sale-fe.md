@@ -1,6 +1,6 @@
 # Canvass sales: web
 
-> Status: W1–W3 IMPLEMENTED 2026-12-17, uncommitted; see "As built". Master plan (decisions D1–D12, verification): `/.claude/canvass-sale-master-plan.md`. Code comments must not cite plan files.
+> Status: SHIPPED 2026-12-18 (`0cce9cc`). W1–W3 IMPLEMENTED 2026-12-17; see "As built". Master plan (decisions D1–D12, verification): `/.claude/canvass-sale-master-plan.md`. Code comments must not cite plan files.
 
 ## Web (`gudang-fe`)
 - **W1.** Canvass Sales list and detail under the existing canvass menu, with Void (reason required, permission-gated).

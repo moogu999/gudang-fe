@@ -1,6 +1,6 @@
 # Customer Credit Limit: Web Frontend
 
-**Status:** PLANNED 2026-12-08. FE IMPLEMENTED 2026-12-08 (uncommitted; unit/type/lint green; Playwright E2E not run). As-built notes in §8. Depends on the BE doc (`gudang-be/.claude/customer-credit-limit-be.md`).
+**Status:** SHIPPED 2026-12-08 (`a8fdb1a`). FE IMPLEMENTED 2026-12-08 (unit/type/lint green; web E2E passed 2026-12-08). As-built notes in §8. Depends on the BE doc (`gudang-be/.claude/customer-credit-limit-be.md`).
 
 Master plan: `/.claude/customer-credit-limit-master-plan.md`. Decisions and the exposure formula live there. Code comments must not cite plan files or decision ids.
 

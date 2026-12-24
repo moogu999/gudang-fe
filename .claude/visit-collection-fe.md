@@ -1,6 +1,6 @@
 # Visit Tagihan (cash collection): web
 
-> Status: F1–F4 IMPLEMENTED 2026-12-10, uncommitted; unit/type/lint green; web E2E PASSED 2026-12-10 (results in the master plan §6). It comes after BE B1–B5 (`gudang-be/.claude/visit-collection-be.md`). Master plan: `/.claude/visit-collection-master-plan.md`.
+> Status: SHIPPED 2026-12-11 (`5f074a2`). F1–F4 IMPLEMENTED 2026-12-10; unit/type/lint green; web E2E PASSED 2026-12-10 (results in the master plan §6). It comes after BE B1–B5 (`gudang-be/.claude/visit-collection-be.md`). Master plan: `/.claude/visit-collection-master-plan.md`.
 
 Every string ships en-US + id-ID in the same change. Code comments must not cite plan files.
 

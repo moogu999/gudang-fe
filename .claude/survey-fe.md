@@ -1,6 +1,6 @@
 # Survey — Frontend Plan
 
-**Status:** PLANNED 2026-10-12. FE phases 3–5 IMPLEMENTED 2026-10-12 (uncommitted); unit tests, type-check and lint green; live E2E (master plan §9) NOT run, waiting for the user's go-ahead.
+**Status:** SHIPPED 2026-10-12 (`b05bd40`). FE phases 3–5 IMPLEMENTED 2026-10-12; unit tests, type-check and lint green; live E2E passed 2026-10-12 (master plan §9).
 **Master plan:** `../../.claude/survey-master-plan.md` (decisions D1–D20, E2E §9). Backend contract: `../../gudang-be/.claude/survey-be.md` §4–§6. This doc covers phases 3–5.
 
 **Forms:** the survey builder is a **page** (create / edit routes, `usePostSaveNavigation`) with tabs **Settings / Questions** (regular) or **Settings / Products & Columns** (stock check), plus **History**. The config form is a **dialog** inside the Configs tab `survey`.

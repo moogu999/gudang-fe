@@ -1,6 +1,6 @@
 # Absen Masuk Depo: web frontend
 
-> Status: web FE F1–F3 IMPLEMENTED 2026-11-19, uncommitted; unit/type/lint green; live Playwright E2E not run. Mockup: N-Force visit flow v1.3, section B (screens 7–10).
+> Status: SHIPPED 2026-11-20 (`1643c2c`). web FE F1–F3 IMPLEMENTED 2026-11-19; unit/type/lint green; web E2E passed (master plan). Mockup: N-Force visit flow v1.3, section B (screens 7–10).
 
 Full cross-project plan: `/.claude/attendance-master-plan.md`.
 

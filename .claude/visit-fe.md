@@ -1,6 +1,6 @@
 # Visits (Kunjungan): storage + web review, before the mobile screens
 
-> Status: PLANNED 2026-11-20, nothing built. Mockup: N-Force visit flow v1.3, section C (screens 16–21). Mobile visit screens get their own plan after this.
+> Status: SHIPPED 2026-11-21 (`9cef2c6`). Mockup: N-Force visit flow v1.3, section C (screens 16–21). Mobile visit screens get their own plan after this.
 
 ## Context
 

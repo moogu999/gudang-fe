@@ -1,6 +1,6 @@
 # Employee System Access: Frontend Plan
 
-**Status:** FE BUILT 2026-12-24 (phase 4), unit/type/lint green, E2E PASSED 2026-12-24, not committed. E2E fixes: the `systemAccessNote` key rewritten (both locales); the email label turns required while N-Command is on; `nip_taken`/`ktp_taken` show under their fields; field conflicts toast the translated message, not the server text.
+**Status:** SHIPPED 2026-12-24 (`83fae73`). FE BUILT 2026-12-24 (phase 4), unit/type/lint green, E2E PASSED 2026-12-24. E2E fixes: the `systemAccessNote` key rewritten (both locales); the email label turns required while N-Command is on; `nip_taken`/`ktp_taken` show under their fields; field conflicts toast the translated message, not the server text.
 
 **As built:**
 - `ActivationCodeDialog` prop narrowed to `employee: Pick<BindingEmployee, 'id' | 'name' | 'nip' | 'phone'>` (it read nothing else); `DeviceBindingView` passes `codeRow.employee`.

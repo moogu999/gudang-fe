@@ -1,6 +1,6 @@
 # Taking Order (TO mode): web
 
-> Status: PLANNED 2026-12-11. W1 IMPLEMENTED + live-checked 2026-12-12, uncommitted. It comes after BE B3's `GET /v1/visits/{id}` additions (`gudang-be/.claude/taking-order-be.md`). Master plan: `/.claude/taking-order-master-plan.md` (D13).
+> Status: SHIPPED 2026-12-12 (`d1babf2`). W1 IMPLEMENTED + live-checked 2026-12-12. It comes after BE B3's `GET /v1/visits/{id}` additions (`gudang-be/.claude/taking-order-be.md`). Master plan: `/.claude/taking-order-master-plan.md` (D13).
 
 Code comments must not cite plan files. Strings go in both `en-US` and `id-ID`. No `dark:` variants.
 

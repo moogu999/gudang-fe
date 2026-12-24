@@ -1,6 +1,6 @@
 # Canvass Loading & Unloading: frontend
 
-> Status: IMPLEMENTED 2026-11-20 (unit/type/lint/build green; E2E not run). Web + BE only. F7 (mobile support) PLANNED 2026-11-20, not built; mobile plan: `gudang-mobile/.claude/canvass-loading-mobile.md`. Mockup: N-Force visit flow v1.3, section B2 (screens 11–13).
+> Status: SHIPPED 2026-11-20 (`d41960c`). IMPLEMENTED 2026-11-20 (unit/type/lint/build green; web E2E passed 2026-11-20). F7 (mobile support) built too. Mobile plan: `gudang-mobile/.claude/canvass-loading-mobile.md`. Mockup: N-Force visit flow v1.3, section B2 (screens 11–13).
 
 Full cross-project plan: `/.claude/canvass-loading-master-plan.md`. The FE depends on the BE endpoints listed there (B4/B5).
 

@@ -1,6 +1,6 @@
 # Must Sell List — Frontend Plan
 
-**Status:** PLANNED 2026-10-11. FE IMPLEMENTED 2026-10-11 (phases 3-5), uncommitted; unit tests, type-check and lint green. Live E2E (master plan §9) NOT run, waiting for the user's go-ahead.
+**Status:** SHIPPED 2026-10-11 (`576213d`). FE IMPLEMENTED 2026-10-11 (phases 3-5); unit tests, type-check and lint green. Live E2E passed 2026-10-11 (master plan §9).
 **Master plan:** `../../.claude/must-sell-list-master-plan.md` (decisions D1–D19, E2E §9). Backend contract: `../../gudang-be/.claude/must-sell-list-be.md` §4–§6. This doc covers phases 3–5.
 
 **Forms:** the MSL form is a **page** (create / edit routes, `usePostSaveNavigation`). The config form is a **dialog** inside the Configs tab `msl`.

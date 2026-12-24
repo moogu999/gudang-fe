@@ -1,6 +1,6 @@
 # Reason Code — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-10-10 (phases 3–4; live E2E not run yet).
+**Status:** SHIPPED 2026-10-10 (`846fb93`). IMPLEMENTED 2026-10-10 (phases 3–4; live E2E not run yet).
 **Master plan:** `../../.claude/reason-code-master-plan.md` (decisions D1–D12, E2E §9). Backend contract: `../../gudang-be/.claude/reason-code-be.md` §2. This doc covers phases 3–4.
 
 **Form = dialog** (user decision: not the mockup's side panel). The pattern is `src/views/payment-methods/` (View + Dialog), with the Auto/Manual code toggle from `src/views/suppliers/SupplierDialog.vue`.

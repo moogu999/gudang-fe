@@ -1,6 +1,6 @@
 # Employee-Type System Key — Frontend Plan
 
-**Status:** §1, §2 and §5 built 2026-12-24 (uncommitted). Type-check, lint and all unit tests pass. §3 and §4 are **dropped**: the user decided on 2026-12-24 to keep employee types out of the UI, and no master screen exists (`EmployeeTypesService` only has `list()`, for pickers).
+**Status:** SHIPPED 2026-12-24 (`c786511`). §1, §2 and §5 built 2026-12-24. Type-check, lint and all unit tests pass. §3 and §4 are **dropped**: the user decided on 2026-12-24 to keep employee types out of the UI, and no master screen exists (`EmployeeTypesService` only has `list()`, for pickers).
 
 The sales-team API's `EmployeeTypeRef` had no `systemKey`, so the BE now adds it to `api/sales_teams.yaml` (supervisor + member/candidate employees). `SalesTeamForm`'s supervisor validity check and the member mode labels read it. `EmployeeDetailView.typeIcon` uses the key for keyed types and falls back to the name only for the cosmetic Finance/Management icons. Master plan: `../../.claude/employee-type-system-key-master-plan.md` (decisions K1–K8). It needs BE phases 1–3, the `systemKey`/`typeKey` fields.
 

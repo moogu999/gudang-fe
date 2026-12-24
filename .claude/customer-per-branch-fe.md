@@ -1,6 +1,6 @@
 # Customer per Branch — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-10-14, uncommitted. Unit (967), type-check and lint green; live E2E (master plan §7 web items) NOT run.
+**Status:** SHIPPED 2026-10-14 (`b542bee`). IMPLEMENTED 2026-10-14. Unit (967), type-check and lint green; live E2E (master plan §7 web items) NOT run.
 Companion to `.claude/customer-per-branch-master-plan.md` (decisions D1–D11). Backend: `gudang-be/.claude/customer-per-branch-be.md`. Ships together with BE phase 2: once `/gen/v1/customers` is branch-scoped, every unfiltered picker changes behaviour.
 
 ---

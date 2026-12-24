@@ -1,6 +1,6 @@
 # Competitor Products — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-10-11 (unit/type/lint green). Live E2E deliberately NOT run until the user gives the go.
+**Status:** SHIPPED 2026-10-11 (`ec78cf0`; "our price" `92d4311`). IMPLEMENTED 2026-10-11 (unit/type/lint green). E2E'd, except the "our price" change.
 **Master plan:** `../../.claude/competitor-product-master-plan.md` (decisions D1–D15, E2E §9). Backend contract: `../../gudang-be/.claude/competitor-product-be.md` §3–§5. This doc covers phases 4–7.
 
 **Forms:** the competitor product form is a **page** (create/edit routes, `usePostSaveNavigation`). The brand form is a **dialog**. There is **no side panel** (user decision).

@@ -1,6 +1,6 @@
 # Close Day: web (`gudang-fe`)
 
-> Status: IMPLEMENTED 2026-11-22 (uncommitted); unit/type/lint green; E2E not run. Master plan: `/.claude/close-day-master-plan.md` (decisions D1–D14). BE contract: `gudang-be/.claude/close-day-be.md` B3.
+> Status: SHIPPED 2026-11-22 (`43a9d24`). IMPLEMENTED 2026-11-22; unit/type/lint green; web E2E passed 2026-11-22 (master §7). Master plan: `/.claude/close-day-master-plan.md` (decisions D1–D14). BE contract: `gudang-be/.claude/close-day-be.md` B3.
 
 Code comments must not cite plan files. No `dark:` variants (light-only app).
 

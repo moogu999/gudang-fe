@@ -1,6 +1,6 @@
 # Visit Rules — Frontend Plan
 
-**Status:** IMPLEMENTED 2026-11-17, uncommitted. Unit/type/lint green. Live E2E not run (waiting for the user's go).
+**Status:** SHIPPED 2026-11-17 (`439f8a2`). IMPLEMENTED 2026-11-17. Unit/type/lint green. Live E2E not run (waiting for the user's go).
 **Master plan:** `../../.claude/visit-rule-master-plan.md` (decisions D1–D14, catalog §4, E2E §9). **Backend contract:** `../../gudang-be/.claude/visit-rule-be.md` §6. Where they disagree, the master plan wins. Record deviations in §12.
 
 Scope: one new page, `/visit-rules`; an employee-form checkbox; removal of the survey config "required mode".

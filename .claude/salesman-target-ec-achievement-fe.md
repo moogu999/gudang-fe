@@ -1,6 +1,6 @@
 # EC Achievement from Visits — Frontend
 
-**Status:** IMPLEMENTED 2026-11-22 (unit, type-check, lint green; Playwright not run). Master plan: `/.claude/salesman-target-ec-achievement-master-plan.md`. API contract: `effectiveCall` (optional integer) on `LineAchievement` and `AchievementTotals` in `gudang-be/api/salesman_targets.yaml`; absent = 0 achieved, field absent everywhere when the document has no EC target.
+**Status:** SHIPPED 2026-11-22 (`45c676d`). IMPLEMENTED 2026-11-22 (unit, type-check, lint green; Playwright not run). Master plan: `/.claude/salesman-target-ec-achievement-master-plan.md`. API contract: `effectiveCall` (optional integer) on `LineAchievement` and `AchievementTotals` in `gudang-be/api/salesman_targets.yaml`; absent = 0 achieved, field absent everywhere when the document has no EC target.
 
 ## Web (`gudang-fe`)
 - **`src/types/salesman-target*.type.ts`:** add `effectiveCall?: number` to the line and totals achievement types. An absent key means 0 achieved (memory: Go omits keys, it doesn't send null).

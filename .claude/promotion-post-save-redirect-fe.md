@@ -1,6 +1,6 @@
 # Promotions — Return to the List After Save
 
-Status: **planned, not started.** Requested during SIT (SIT-01-C04, creating `PRM-SIT-DISC` /
+Status: **planned, not started** (checked 2026-12-24; the create/edit question below is still open). Requested during SIT (SIT-01-C04, creating `PRM-SIT-DISC` /
 `PRM-SIT-BONUS`).
 
 ## Goal

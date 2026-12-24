@@ -10,7 +10,7 @@ should not be valid there.
 
 # Item 1 — Goods Receipt: Connect Branch and Warehouse
 
-Status: **planned, not started.** Found during SIT (Produk dan satuan → "Di transaksi, input 2 Karton").
+Status: **planned, not started** (checked 2026-12-24: neither item is built). Found during SIT (Produk dan satuan → "Di transaksi, input 2 Karton").
 
 ## Problem
 

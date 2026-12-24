@@ -1,6 +1,6 @@
 # Display Program (Planogram) — Frontend Plan
 
-**Status:** FE IMPLEMENTED 2026-10-11, uncommitted. Unit tests (563), type-check and lint are green. Live E2E (master plan §9) NOT run; it waits for the user's go-ahead.
+**Status:** SHIPPED 2026-10-11 (`14ff907`). FE IMPLEMENTED 2026-10-11. Unit tests (563), type-check and lint are green. Live E2E (master plan §9) NOT run; it waits for the user's go-ahead.
 
 **Master plan:** `../../.claude/display-program-master-plan.md`, with decisions D1–D18 and the E2E checklist in §9. The backend contract is `../../gudang-be/.claude/display-program-be.md` §3–§6. This doc covers phases 3–5.
 

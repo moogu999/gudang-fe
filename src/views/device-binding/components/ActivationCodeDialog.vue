@@ -8,9 +8,9 @@
     @update:visible="(v: boolean) => !v && emit('close')"
   >
     <p class="mb-3 text-sm">
-      <span class="font-semibold">{{ row.employee.name }}</span>
-      <span v-if="row.employee.nip"> · {{ row.employee.nip }}</span>
-      <span v-if="row.employee.phone"> · {{ row.employee.phone }}</span>
+      <span class="font-semibold">{{ employee.name }}</span>
+      <span v-if="employee.nip"> · {{ employee.nip }}</span>
+      <span v-if="employee.phone"> · {{ employee.phone }}</span>
     </p>
 
     <div v-if="isLoading" class="flex justify-center py-6">
@@ -149,13 +149,14 @@ import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import { ApiError } from '@/types/api.type'
 import type {
   ActivationCodeView,
-  DeviceBinding,
+  BindingEmployee,
   NotificationChannel,
 } from '@/types/deviceBinding.type'
 import { deliverySeverity, formatCode, isDeliveryInFlight, waMeLink } from '../deviceBindingHelpers'
 
 const props = defineProps<{
-  row: DeviceBinding
+  /** Only who the code is for: the employee form opens this after a save, with no binding row. */
+  employee: Pick<BindingEmployee, 'id' | 'name' | 'nip' | 'phone'>
   /** A code the page already has (from Reset PIN); fetched otherwise. */
   initial?: ActivationCodeView
   toastGroup: string
@@ -202,7 +203,7 @@ const waLink = computed(() =>
   waMeLink(
     view.value?.phone,
     t('deviceBinding.code.waMessage', {
-      name: props.row.employee.name,
+      name: props.employee.name,
       code: formatCode(view.value?.code),
     }),
   ),
@@ -225,7 +226,7 @@ async function onCopy() {
 async function load() {
   isLoading.value = true
   try {
-    view.value = await DeviceBindingService.getActivationCode(props.row.employee.id)
+    view.value = await DeviceBindingService.getActivationCode(props.employee.id)
   } catch (e) {
     if (e instanceof ApiError && e.code === 'no_code') noCode.value = true
     else toast.add(commonErrorToast(e, props.toastGroup))
@@ -249,7 +250,7 @@ function stopPolling() {
 async function pollOnce() {
   if (Date.now() - pollStartedAt > POLL_FOR_MS) return stopPolling()
   try {
-    const status = await DeviceBindingService.getActivationCode(props.row.employee.id, false)
+    const status = await DeviceBindingService.getActivationCode(props.employee.id, false)
     if (view.value) {
       view.value = { ...view.value, deliveries: status.deliveries, channels: status.channels }
     }
@@ -270,7 +271,7 @@ async function onSend() {
   isSending.value = true
   try {
     const sent = await DeviceBindingService.sendActivationCode(
-      props.row.employee.id,
+      props.employee.id,
       selected.value,
     )
     const sentIds = new Set(sent.map((d) => d.id))

@@ -150,8 +150,13 @@
                   id="nip"
                   name="nip"
                   class="w-full"
+                  :invalid="!!nipConflict"
                   :placeholder="t('employees.placeholders.nip')"
+                  @input="nipConflict = ''"
                 />
+                <small v-if="nipConflict" class="text-red-500" data-testid="nip-conflict">
+                  {{ nipConflict }}
+                </small>
               </FormField>
 
               <!-- KTP -->
@@ -166,8 +171,13 @@
                   name="ktpNumber"
                   class="w-full"
                   maxlength="16"
+                  :invalid="!!ktpConflict"
                   :placeholder="t('employees.placeholders.ktpNumber')"
+                  @input="ktpConflict = ''"
                 />
+                <small v-if="ktpConflict" class="text-red-500" data-testid="ktp-conflict">
+                  {{ ktpConflict }}
+                </small>
               </FormField>
 
               <!-- Phone -->
@@ -194,7 +204,8 @@
               <FormField
                 name="email"
                 :label="t('employees.fields.email')"
-                :optional="true"
+                :required="!submittingAsDraft && !!$form.accessNcommand?.value"
+                :optional="!$form.accessNcommand?.value"
                 :form="$form"
               >
                 <InputText
@@ -202,8 +213,13 @@
                   name="email"
                   type="email"
                   class="w-full"
+                  :invalid="!!emailConflict"
                   :placeholder="t('employees.placeholders.email')"
+                  @input="emailConflict = ''"
                 />
+                <small v-if="emailConflict" class="text-red-500" data-testid="email-conflict">
+                  {{ emailConflict }}
+                </small>
               </FormField>
 
               <!-- Birth Date -->
@@ -436,28 +452,38 @@
                   <label for="accessNcommand" class="text-sm font-medium sm:text-base">
                     {{ t('employees.fields.accessNcommand') }}
                   </label>
-                  <ToggleSwitch id="accessNcommand" name="accessNcommand" />
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <label for="accessNforce" class="text-sm font-medium sm:text-base">
-                    {{ t('employees.fields.accessNforce') }}
-                  </label>
-                  <ToggleSwitch id="accessNforce" name="accessNforce" />
+                  <span
+                    v-tooltip.left="
+                      canManageUsers ? undefined : t('employees.access.ncommandNeedsUserWrite')
+                    "
+                    class="inline-flex"
+                    data-testid="ncommand-toggle-wrapper"
+                  >
+                    <ToggleSwitch
+                      id="accessNcommand"
+                      name="accessNcommand"
+                      :disabled="!canManageUsers"
+                    />
+                  </span>
                 </div>
                 <small
-                  v-if="usesDeviceBinding"
+                  v-if="ncommandHint($form.accessNcommand?.value, $form.email?.value)"
                   class="-mt-2 text-stone-500"
-                  data-testid="nforce-hint"
+                  data-testid="ncommand-hint"
                 >
-                  {{ t('employees.nforceHint') }}
+                  {{ ncommandHint($form.accessNcommand?.value, $form.email?.value) }}
                 </small>
-                <small
-                  v-else-if="$form.accessNforce?.value"
-                  class="-mt-2 text-stone-400"
-                  data-testid="nforce-not-applicable"
-                >
-                  {{ t('employees.nforceNotApplicable') }}
-                </small>
+                <template v-if="usesDeviceBinding">
+                  <div class="flex items-center justify-between gap-4">
+                    <label for="accessNforce" class="text-sm font-medium sm:text-base">
+                      {{ t('employees.fields.accessNforce') }}
+                    </label>
+                    <ToggleSwitch id="accessNforce" name="accessNforce" />
+                  </div>
+                  <small class="-mt-2 text-stone-500" data-testid="nforce-hint">
+                    {{ t('employees.nforceHint') }}
+                  </small>
+                </template>
                 <div v-if="usesDeviceBinding" class="flex items-center justify-between gap-4">
                   <label for="exemptDepotCheckIn" class="text-sm font-medium sm:text-base">
                     {{ t('employees.fields.exemptDepotCheckIn') }}
@@ -499,11 +525,24 @@
         </div>
       </Form>
     </template>
+
+    <NCommandCredentialsDialog
+      v-if="handover?.kind === 'ncommand'"
+      :grant="handover.grant"
+      :toast-group="toastGroup"
+      @close="nextHandover"
+    />
+    <ActivationCodeDialog
+      v-else-if="handover?.kind === 'nforce'"
+      :employee="handover.employee"
+      :toast-group="toastGroup"
+      @close="nextHandover"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, onBeforeRouteLeave } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
@@ -524,6 +563,8 @@ import InfiniteSelect from '@/components/select/InfiniteSelect.vue'
 import FileUpload from '@/components/upload/FileUpload.vue'
 import EmployeeTypeCard from './components/EmployeeTypeCard.vue'
 import FormField from './components/FormField.vue'
+import NCommandCredentialsDialog from './components/NCommandCredentialsDialog.vue'
+import ActivationCodeDialog from '@/views/device-binding/components/ActivationCodeDialog.vue'
 import {
   EmployeesService,
   EmployeeTypesService,
@@ -535,7 +576,13 @@ import {
 } from '@/services'
 import { commonErrorToast, commonSuccessToast } from '@/services/toast'
 import { branchLabel } from '@/utils/branchHelper'
-import type { Employee, EmployeeType, EmploymentStatus } from '@/types/employee.type'
+import type {
+  Employee,
+  EmployeeSaveResult,
+  EmployeeType,
+  EmploymentStatus,
+  NCommandGrant,
+} from '@/types/employee.type'
 import { usePermissions } from '@/composables'
 import { PERMISSIONS, HttpStatus, ToastLife } from '@/constants'
 import {
@@ -601,6 +648,12 @@ const showDeviceBindingLink = computed(
     hasPermission(PERMISSIONS.DEVICE_BINDING_READ),
 )
 
+/** Another employee of the company already has the typed NIP. */
+const nipConflict = ref('')
+
+/** Another employee already has the typed KTP number. */
+const ktpConflict = ref('')
+
 /** Another N-Force employee of the company signs in with the typed phone number. */
 const phoneConflict = ref('')
 
@@ -610,6 +663,100 @@ function phoneConflictMessage(e: ApiError): string {
   return name
     ? t('employees.validation.phoneTakenNforceBy', { name })
     : t('employees.validation.phoneTakenNforce')
+}
+
+/** Turning N-Command on or off creates or revokes a web login, which is a user-admin act. */
+const canManageUsers = computed(() => hasPermission(PERMISSIONS.USER_WRITE))
+
+function ncommandHint(on: unknown, email: unknown): string {
+  if (!on) return ''
+  // An N-Force account alone has no web password, so it only counts once the saved flag is on.
+  if (employee.value?.hasUserAccount && employee.value.accessNcommand) {
+    return t('employees.access.ncommandHasAccount')
+  }
+  const typed = typeof email === 'string' ? email.trim() : ''
+  return typed
+    ? t('employees.access.ncommandWillCreate', { email: typed })
+    : t('employees.access.ncommandNeedsEmail')
+}
+
+/** Another user already signs in to the web app with the typed email. */
+const emailConflict = ref('')
+
+function emailConflictMessage(e: ApiError): string {
+  const name = e.message.match(/\(([^)]+)\)$/)?.[1]
+  return name
+    ? t('employees.validation.emailTakenUserBy', { name })
+    : t('employees.validation.emailTakenUser')
+}
+
+/**
+ * Shows a duplicate-value error under its field and returns the translated
+ * message, or returns undefined when the error belongs to no field.
+ */
+function showFieldConflict(e: unknown): string | undefined {
+  if (!(e instanceof ApiError)) return undefined
+  switch (e.code) {
+    case 'nip_taken':
+      return (nipConflict.value = t('employees.validation.nipDuplicate'))
+    case 'ktp_taken':
+      return (ktpConflict.value = t('employees.validation.ktpDuplicate'))
+    case 'phone_taken_nforce':
+      return (phoneConflict.value = phoneConflictMessage(e))
+    case 'email_taken_user':
+      return (emailConflict.value = emailConflictMessage(e))
+    default:
+      return undefined
+  }
+}
+
+// N-Force and the depot exemption only mean something for Salesman and Canvass.
+watch(usesDeviceBinding, (isField) => {
+  if (isField) return
+  const states = formRef.value?.states
+  if (states?.accessNforce) states.accessNforce.value = false
+  if (states?.exemptDepotCheckIn) states.exemptDepotCheckIn.value = false
+})
+
+// ---------------------------------------------------------------------------
+// After a save: hand the new web password and the N-Force activation code over,
+// one dialog at a time, then leave the page.
+// ---------------------------------------------------------------------------
+
+type Handover =
+  | { kind: 'ncommand'; grant: NCommandGrant }
+  | {
+      kind: 'nforce'
+      employee: { id: number; name: string; nip?: string; phone?: string }
+    }
+
+const handoverQueue = ref<Handover[]>([])
+const handover = computed(() => handoverQueue.value[0])
+
+function buildHandovers(res: EmployeeSaveResult): Handover[] {
+  const out: Handover[] = []
+  if (res.access?.ncommand) out.push({ kind: 'ncommand', grant: res.access.ncommand })
+  if (res.access?.nforceCodeIssued && hasPermission(PERMISSIONS.DEVICE_BINDING_WRITE)) {
+    out.push({
+      kind: 'nforce',
+      employee: {
+        id: res.id,
+        name: res.name,
+        nip: res.nip ?? undefined,
+        phone: res.phoneNumber,
+      },
+    })
+  }
+  return out
+}
+
+function leaveAfterSave() {
+  router.replace('/employees')
+}
+
+function nextHandover() {
+  handoverQueue.value = handoverQueue.value.slice(1)
+  if (!handoverQueue.value.length) leaveAfterSave()
 }
 
 const requiresSalesOrg = computed(() => requiresSalesOrgKey(selectedTypeKey.value))
@@ -684,6 +831,13 @@ const finalSchema = computed(() =>
           code: 'custom',
           path: ['salesOrganizationId'],
           message: t('employees.validation.salesOrgRequired'),
+        })
+      }
+      if (data.accessNcommand && !data.email?.trim()) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['email'],
+          message: t('employees.validation.emailRequiredNcommand'),
         })
       }
     }),
@@ -874,7 +1028,7 @@ async function onSaveDraft() {
       supervisorId: (states?.supervisorId?.value as number) || undefined,
       isActive: (states?.isActive?.value as boolean) ?? true,
       accessNcommand: (states?.accessNcommand?.value as boolean) ?? false,
-      accessNforce: (states?.accessNforce?.value as boolean) ?? false,
+      accessNforce: usesDeviceBinding.value && ((states?.accessNforce?.value as boolean) ?? false),
       exemptDepotCheckIn:
         usesDeviceBinding.value && ((states?.exemptDepotCheckIn?.value as boolean) ?? false),
       isDraft: true,
@@ -929,32 +1083,33 @@ async function onFormSubmit(event: FormSubmitEvent) {
       supervisorId: s.supervisorId?.value || undefined,
       isActive: s.isActive?.value ?? true,
       accessNcommand: s.accessNcommand?.value ?? false,
-      accessNforce: s.accessNforce?.value ?? false,
+      accessNforce: usesDeviceBinding.value && (s.accessNforce?.value ?? false),
       // PUT replaces the employee, so the flag is always sent; it only means something for field staff.
       exemptDepotCheckIn: usesDeviceBinding.value && (s.exemptDepotCheckIn?.value ?? false),
       isDraft: false,
     }
 
+    let res: EmployeeSaveResult
     if (props.mode === 'add') {
-      const created = await EmployeesService.create(payload)
-      await photoUploadRef.value?.flushPending(created.id)
-      isDirty.value = false
-      toast.add(commonSuccessToast(t('employees.messages.saved'), toastGroup))
-      setTimeout(() => router.replace('/employees'), 800)
+      res = await EmployeesService.create(payload)
+      await photoUploadRef.value?.flushPending(res.id)
     } else {
-      await EmployeesService.update(props.id!, payload)
-      isDirty.value = false
-      toast.add(commonSuccessToast(t('employees.messages.saved'), toastGroup))
-      setTimeout(() => router.replace('/employees'), 800)
+      res = await EmployeesService.update(props.id!, payload)
     }
+    isDirty.value = false
+    toast.add(commonSuccessToast(t('employees.messages.saved'), toastGroup))
+    handoverQueue.value = buildHandovers(res)
+    if (!handoverQueue.value.length) setTimeout(leaveAfterSave, 800)
   } catch (e) {
-    if (e instanceof ApiError && e.code === 'phone_taken_nforce') {
-      phoneConflict.value = phoneConflictMessage(e)
-    }
+    const fieldMessage = showFieldConflict(e)
     // A conflict explains what to do first (e.g. end a sales team membership), so give it time to be read.
     const isConflict = e instanceof ApiError && e.status === HttpStatus.CONFLICT
     toast.add(
-      commonErrorToast(e, toastGroup, isConflict ? ToastLife.FIVE_SECONDS : ToastLife.TWO_SECONDS),
+      commonErrorToast(
+        fieldMessage ? new Error(fieldMessage) : e,
+        toastGroup,
+        isConflict ? ToastLife.FIVE_SECONDS : ToastLife.TWO_SECONDS,
+      ),
     )
   } finally {
     isLoading.value = false

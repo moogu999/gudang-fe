@@ -2783,6 +2783,7 @@ export default {
       journey_plan_addition: 'Tambahan Journey Plan',
       journey_plan_regenerate: 'Regenerate Journey Plan',
       visit_rules: 'Aturan Kunjungan',
+      user: 'Pengguna',
     },
     system: 'Sistem',
     actions: {
@@ -2802,6 +2803,9 @@ export default {
       lockout: 'Terkunci setelah salah berulang',
       login_blocked_device: 'Login dari HP yang diblokir',
       login_rejected: 'Login ditolak',
+      ncommand_granted: 'Akses web diberikan',
+      ncommand_revoked: 'Akses web dicabut',
+      ncommand_email_synced: 'Email login diperbarui',
     },
   },
   employees: {
@@ -2820,7 +2824,19 @@ export default {
     },
     nforceHint:
       'Karyawan Salesman dan Canvass dengan akses N-Force otomatis mendapat kode aktivasi dan muncul di Device Binding.',
-    nforceNotApplicable: 'Tipe karyawan ini tidak memakai device binding.',
+    access: {
+      ncommandWillCreate: 'Akun web akan dibuat untuk {email} dan kata sandinya dikirim lewat email.',
+      ncommandNeedsEmail: 'Isi email untuk membuat akun web.',
+      ncommandHasAccount: 'Sudah punya akun web. Atur peran di menu Pengguna.',
+      ncommandNeedsUserWrite: 'Anda perlu izin mengelola pengguna.',
+      credentialsTitle: 'Akun N-Command dibuat',
+      loginEmail: 'Email login',
+      password: 'Kata sandi',
+      copy: 'Salin',
+      sentToEmail: 'Juga dikirim ke {email}.',
+      shownOnce: 'Kata sandi ini hanya ditampilkan sekali.',
+      copied: 'Kata sandi disalin',
+    },
     exemptDepotCheckInHint: 'Hanya aturan ini yang bisa diatur per orang. Lihat Aturan Kunjungan.',
     openDeviceBinding: 'Device Binding',
     chips: {
@@ -2866,7 +2882,7 @@ export default {
       employment: 'Pekerjaan',
       systemAccess: 'Akses Sistem',
       systemAccessNote:
-        'Toggle ini menandai apakah karyawan butuh akses sistem. User account & password dibuat manual di modul Access Controls > Users.',
+        'Akses dibuat saat disimpan: N-Command membuat akun web dan mengirim kata sandinya lewat email, N-Force menerbitkan kode aktivasi. Peran diatur di Access Controls > Users.',
       routes: 'Rute',
     },
     validation: {
@@ -2877,6 +2893,7 @@ export default {
       ktpRequired: 'Nomor KTP wajib diisi.',
       ktpLength: 'Nomor KTP harus 16 digit.',
       ktpNumeric: 'Nomor KTP hanya boleh berisi angka.',
+      ktpDuplicate: 'Nomor KTP ini sudah dipakai karyawan lain.',
       phoneRequired: 'Nomor HP wajib diisi.',
       companyRequired: 'Perusahaan wajib dipilih.',
       branchRequired: 'Cabang wajib dipilih.',
@@ -2887,6 +2904,9 @@ export default {
       phoneTakenNforce:
         'Nomor HP ini sudah dipakai login N-Force oleh karyawan lain di perusahaan ini.',
       phoneTakenNforceBy: '{name} sudah login N-Force dengan nomor HP ini.',
+      emailRequiredNcommand: 'Email wajib diisi untuk akses N-Command.',
+      emailTakenUserBy: 'Email sudah dipakai oleh {name}.',
+      emailTakenUser: 'Email sudah dipakai pengguna lain.',
     },
     messages: {
       saved: 'Data karyawan berhasil disimpan.',

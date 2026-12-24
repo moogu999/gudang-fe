@@ -5,6 +5,7 @@ import type {
   CreateEmployeeDto,
   UpdateEmployeeDto,
   EmployeeSummary,
+  EmployeeSaveResult,
 } from '@/types/employee.type'
 import { API_ENDPOINTS } from '@/constants/api'
 import { createListQueryAdapter } from './listQueryAdapter'
@@ -70,12 +71,12 @@ export class EmployeesService {
     return ApiService.get<Employee>(`${this.BASE_URL}/${id}`)
   }
 
-  static async create(data: CreateEmployeeDto): Promise<Employee> {
-    return ApiService.post<Employee>(this.BASE_URL, data)
+  static async create(data: CreateEmployeeDto): Promise<EmployeeSaveResult> {
+    return ApiService.post<EmployeeSaveResult>(this.BASE_URL, data)
   }
 
-  static async update(id: number, data: UpdateEmployeeDto): Promise<Employee> {
-    return ApiService.put<Employee>(`${this.BASE_URL}/${id}`, data)
+  static async update(id: number, data: UpdateEmployeeDto): Promise<EmployeeSaveResult> {
+    return ApiService.put<EmployeeSaveResult>(`${this.BASE_URL}/${id}`, data)
   }
 
   static async delete(id: number): Promise<void> {

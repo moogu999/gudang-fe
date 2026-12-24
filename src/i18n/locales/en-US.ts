@@ -2781,6 +2781,7 @@ export default {
       journey_plan_addition: 'Journey Plan Addition',
       journey_plan_regenerate: 'Journey Plan Regenerate',
       visit_rules: 'Visit Rules',
+      user: 'User',
     },
     system: 'System',
     actions: {
@@ -2800,6 +2801,9 @@ export default {
       lockout: 'Locked out after wrong attempts',
       login_blocked_device: 'Sign-in from a blocked phone',
       login_rejected: 'Sign-in refused',
+      ncommand_granted: 'Web login granted',
+      ncommand_revoked: 'Web login revoked',
+      ncommand_email_synced: 'Login email updated',
     },
   },
   employees: {
@@ -2818,7 +2822,19 @@ export default {
     },
     nforceHint:
       'Salesman and Canvass employees with N-Force access get an activation code automatically and appear in Device Binding.',
-    nforceNotApplicable: "This employee type doesn't use device binding.",
+    access: {
+      ncommandWillCreate: 'A web login will be created for {email} and the password emailed.',
+      ncommandNeedsEmail: 'Fill in the email to create a web login.',
+      ncommandHasAccount: 'Has a web login. Manage roles in Users.',
+      ncommandNeedsUserWrite: 'You need permission to manage users.',
+      credentialsTitle: 'N-Command login created',
+      loginEmail: 'Login email',
+      password: 'Password',
+      copy: 'Copy',
+      sentToEmail: 'Also sent to {email}.',
+      shownOnce: 'This password is shown only once.',
+      copied: 'Password copied',
+    },
     exemptDepotCheckInHint: 'Only this rule can be set per person. See Visit Rules.',
     openDeviceBinding: 'Device Binding',
     chips: {
@@ -2864,7 +2880,7 @@ export default {
       employment: 'Employment',
       systemAccess: 'System Access',
       systemAccessNote:
-        'These toggles indicate whether the employee needs system access. User accounts and passwords are created manually in Access Controls > Users.',
+        'Turning access on creates it when you save: N-Command creates a web login and emails the password, N-Force issues an activation code. Roles are managed in Access Controls > Users.',
       routes: 'Routes',
     },
     validation: {
@@ -2875,6 +2891,7 @@ export default {
       ktpRequired: 'ID number (KTP) is required.',
       ktpLength: 'ID number must be 16 digits.',
       ktpNumeric: 'ID number must contain only digits.',
+      ktpDuplicate: 'Another employee already has this ID number (KTP).',
       phoneRequired: 'Phone number is required.',
       companyRequired: 'Company is required.',
       branchRequired: 'Branch is required.',
@@ -2885,6 +2902,9 @@ export default {
       phoneTakenNforce:
         'Another N-Force employee of this company already signs in with this phone number.',
       phoneTakenNforceBy: '{name} already signs in to N-Force with this phone number.',
+      emailRequiredNcommand: 'Email is required for N-Command access.',
+      emailTakenUserBy: 'Email is already used by {name}.',
+      emailTakenUser: 'Email is already used by another user.',
     },
     messages: {
       saved: 'Employee saved.',

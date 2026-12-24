@@ -180,4 +180,13 @@ export const AUDIT_REFERENCE_TYPES: Record<string, AuditReferenceTypeEntry> = {
     label: 'Visit Rules',
     labelKey: 'auditTrails.references.visit_rules',
   },
+  user: {
+    label: 'User',
+    labelKey: 'auditTrails.references.user',
+    picker: {
+      listEndpoint: API_ENDPOINTS.GEN_USERS,
+      fetchFn: makeListFetchFn(API_ENDPOINTS.GEN_USERS),
+      codeField: 'email',
+    },
+  },
 }

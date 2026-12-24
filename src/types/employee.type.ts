@@ -56,6 +56,20 @@ export interface Employee {
   updatedAt?: string
 }
 
+/** The web login an employee save created; the password is shown this once. */
+export interface NCommandGrant {
+  email: string
+  password: string
+}
+
+/** What an employee save provisioned for the admin to hand over. Every field may be absent. */
+export interface EmployeeAccessResult {
+  ncommand?: NCommandGrant
+  nforceCodeIssued?: boolean
+}
+
+export type EmployeeSaveResult = Employee & { access?: EmployeeAccessResult }
+
 export interface CreateEmployeeDto {
   employeeTypeId: number
   name: string

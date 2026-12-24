@@ -207,7 +207,7 @@
 
     <ActivationCodeDialog
       v-if="codeRow"
-      :row="codeRow"
+      :employee="codeRow.employee"
       :initial="codeInitial"
       :toast-group="toastGroup"
       @close="closeCode"

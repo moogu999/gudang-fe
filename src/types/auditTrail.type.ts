@@ -22,8 +22,9 @@ export type AuditReferenceType =
   | 'journey_plan_addition'
   | 'journey_plan_regenerate'
   | 'visit_rules'
+  | 'user'
 
-/** What happened, on the entries that record it (device binding writes them; older ones don't). */
+/** What happened, on the entries that record it (device binding and web logins write them; older ones don't). */
 export const AUDIT_ACTIONS = [
   'auto_bind',
   'change_requested',
@@ -41,6 +42,9 @@ export const AUDIT_ACTIONS = [
   'lockout',
   'login_blocked_device',
   'login_rejected',
+  'ncommand_granted',
+  'ncommand_revoked',
+  'ncommand_email_synced',
 ] as const
 
 /**

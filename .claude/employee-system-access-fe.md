@@ -1,6 +1,14 @@
 # Employee System Access: Frontend Plan
 
-**Status:** PLANNED 2026-12-24, nothing built. Master plan: `../../.claude/employee-system-access-master-plan.md` (D0–D11). **Prerequisites:** `employee-type-system-key-fe.md` built (`selectedTypeKey`, `isFieldTypeKey`) and BE phases 1–3 (`access` in the save response, new error codes).
+**Status:** FE BUILT 2026-12-24 (phase 4), unit/type/lint green, E2E PASSED 2026-12-24, not committed. E2E fixes: the `systemAccessNote` key rewritten (both locales); the email label turns required while N-Command is on; `nip_taken`/`ktp_taken` show under their fields; field conflicts toast the translated message, not the server text.
+
+**As built:**
+- `ActivationCodeDialog` prop narrowed to `employee: Pick<BindingEmployee, 'id' | 'name' | 'nip' | 'phone'>` (it read nothing else); `DeviceBindingView` passes `codeRow.employee`.
+- The "Has a web login" hint shows only while the toggle is on **and** the saved flag was on: `hasUserAccount` alone is also true for an N-Force-only account (no password).
+- Without a parsable holder name, `email_taken_user` falls back to `employees.validation.emailTakenUser`. Added `employees.access.copy`.
+- Audit: the `user` reference type is registered (picker on `/gen/v1/users` by email) as well as the three actions.
+- Both save paths also send `accessNforce` only when the type is a field type, besides the watch that resets the form state.
+ Master plan: `../../.claude/employee-system-access-master-plan.md` (D0–D11). **Prerequisites:** `employee-type-system-key-fe.md` built (`selectedTypeKey`, `isFieldTypeKey`) and BE phases 1–3 (`access` in the save response, new error codes).
 
 ---
 

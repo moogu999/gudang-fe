@@ -129,8 +129,8 @@ Per the scope rule, this goes in its own branch and PR (FE only), not inside the
 
 # Item 2 — Purchase Order: Inactive Suppliers in the Supplier Dropdown
 
-Status: **done** (built 2026-12-24, frontend and backend). Not built: the "(nonaktif)" mark, and
-filtering the supplier of a goods receipt without a PO, which the business has yet to confirm.
+Status: **done** (built 2026-12-24, frontend and backend). A goods receipt without a PO hides inactive
+suppliers too (confirmed 2026-12-24, frontend only). Not built: the "(nonaktif)" mark.
 Found during SIT (SIT-02-A01): supplier **Gangnam
 (SUP-0003, `is_active = false`)** could be picked for a new PO.
 

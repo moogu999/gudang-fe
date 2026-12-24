@@ -231,12 +231,14 @@
             t('goodsReceipts.fields.supplier')
           }}</label>
           <InfiniteSelect
+            :key="initialSupplier?.id"
             id="supplierId"
             :model-value="currentSupplierId"
             option-label="name"
             option-value="id"
             :fetch-fn="(q) => SuppliersService.listForSelect(q)"
             :initial-option="initialSupplier"
+            :custom-filters="activeSupplierFilters"
             :disabled="mode === DialogMode.VIEW || !!effectivePoId"
             sort-by="name"
             sort-operator="asc"
@@ -569,6 +571,11 @@ const effectivePoId = computed(() =>
 // Supplier — kept outside the Form/zod schema so it can be programmatically driven by the PO pick.
 const currentSupplierId = ref<number | undefined>()
 const initialSupplier = ref<Supplier | undefined>()
+// Only active suppliers can be picked. A purchase order's or a saved receipt's supplier that was
+// deactivated later still shows, through initialSupplier.
+const activeSupplierFilters = [
+  { filterBy: 'isActive', filterOperator: FilterOperator.EQUAL, filterValue: 'true' },
+]
 
 async function fetchBranchPurchaseOrders(query: string): Promise<Base<AvailablePurchaseOrder>> {
   const params = new URLSearchParams(query)
@@ -585,6 +592,9 @@ function poOptionLabel(po: AvailablePurchaseOrder): string {
 function onPoUpdate(v: unknown) {
   if (typeof v !== 'number') {
     selectedPoId.value = undefined
+    // The supplier came with the purchase order, and may be one that can't be picked by hand.
+    currentSupplierId.value = undefined
+    initialSupplier.value = undefined
     details.value = []
   }
 }

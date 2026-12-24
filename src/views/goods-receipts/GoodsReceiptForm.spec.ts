@@ -33,6 +33,7 @@ const listWarehouses = vi.fn()
 const listPurchaseOrders = vi.fn()
 const listPurchaseOrderDetails = vi.fn()
 const getReceipt = vi.fn()
+const listSuppliers = vi.fn()
 vi.mock('@/services', async () => ({
   GenericQueryBuilder: (await import('@/services/genericQueryBuilder')).GenericQueryBuilder,
   WarehousesService: { list: (q: string) => listWarehouses(q) },
@@ -42,7 +43,7 @@ vi.mock('@/services', async () => ({
       return page([{ id, name: `Branch ${id}` }])
     },
   },
-  SuppliersService: { listForSelect: async () => page([]), get: vi.fn() },
+  SuppliersService: { listForSelect: (q: string) => listSuppliers(q), get: vi.fn() },
   GoodsReceiptsService: {
     get: () => getReceipt(),
     listAvailablePurchaseOrders: (q: string) => listPurchaseOrders(q),
@@ -137,6 +138,7 @@ describe('GoodsReceiptForm branch scope', () => {
     vi.clearAllMocks()
     auth.branchIds = [1, 2]
     auth.primaryBranchId = 1
+    listSuppliers.mockResolvedValue(page([]))
     listWarehouses.mockResolvedValue(page([{ id: 10, name: 'WT 001' }]))
     listPurchaseOrders.mockResolvedValue(page([PO]))
     listPurchaseOrderDetails.mockResolvedValue(page([PO_LINE]))
@@ -208,6 +210,25 @@ describe('GoodsReceiptForm branch scope', () => {
     await flushPromises()
     const manualLines = w.findComponent({ name: 'GoodsReceiptDetailsTable' })
     expect(manualLines.props('modelValue')).toEqual([])
+  })
+
+  it('lists active suppliers only', async () => {
+    await mountForm()
+    const params = new URLSearchParams(listSuppliers.mock.lastCall![0] as string)
+    expect(params.get('filterBy')).toBe('isActive')
+    expect(params.get('filterValue')).toBe('true')
+  })
+
+  // The active list is empty here, as when the order's supplier was deactivated since.
+  it("shows the purchase order's supplier even if inactive, and drops it with the order", async () => {
+    const w = await mountForm()
+    await pick(poPicker(w), 50)
+    expect(byId(w, 'supplierId').text()).toContain('Zurich')
+
+    await pick(byId(w, 'branchId'), 2)
+
+    expect(byId(w, 'supplierId').props('modelValue')).toBeUndefined()
+    expect(byId(w, 'supplierId').text()).not.toContain('Zurich')
   })
 
   it('filters by the saved branch when editing', async () => {
